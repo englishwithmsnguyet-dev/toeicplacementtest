@@ -20,7 +20,7 @@ const TEST_CONFIGS = {
         title: 'ETS 2026 - TEST 02',
         listeningPdf: 'data/pdf/listening_test_02.pdf',
         readingPdf: 'data/pdf/reading_test_02.pdf',
-        audioSrc: 'media/LISTENING TEST 02.mp3',
+        audioSrc: 'media/LISTENING TEST 02.mp3?v=20261209_v3',
         fallbackAudioSrc: null
     }
 };
@@ -90,11 +90,27 @@ function init() {
         });
     }
 
-    // Clear inline login error when user edits inputs
+    // Clear inline login error & show teacher password-bypass hint when PTMN + GV is entered
+    function syncTeacherPasswordHint() {
+        const nm = (document.getElementById('fullName')?.value || '').trim();
+        const cl = (document.getElementById('classCode')?.value || '').trim();
+        const pw = document.getElementById('accessPassword');
+        if (!pw) return;
+        if (isTeacherLogin(nm, cl)) {
+            pw.required = false;
+            pw.placeholder = 'Tài khoản Giáo viên — không cần mật khẩu ✨';
+        } else {
+            pw.required = true;
+            pw.placeholder = 'Nhập mật khẩu truy cập...';
+        }
+    }
     ['fullName', 'classCode', 'accessPassword'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-            el.addEventListener('input', () => showLoginError(''));
+            el.addEventListener('input', () => {
+                showLoginError('');
+                syncTeacherPasswordHint();
+            });
         }
     });
     
@@ -199,9 +215,9 @@ function showLoginError(msg) {
 }
 
 function isTeacherLogin(name, cls) {
-    const n = String(name || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd');
+    const n = String(name || '').trim().toUpperCase();
     const c = String(cls || '').trim().toUpperCase();
-    return c === 'GV' || c === 'PTMN' || n === 'ptmn' || n === 'gv' || n === 'co nguyet' || n === 'miss nguyet';
+    return n === 'PTMN' && c === 'GV';
 }
 
 function getReportingIdentity() {
