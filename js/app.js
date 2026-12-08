@@ -1,16 +1,45 @@
 
+// Available Tests Configuration
+const TEST_CONFIGS = {
+    test01: {
+        id: 'test01',
+        shortName: 'PLACEMENT TEST 01',
+        title: 'ETS 2026 - TEST 01',
+        listeningPdf: 'data/pdf/listening_test_01.pdf',
+        readingPdf: 'data/pdf/reading_test_01.pdf',
+        audioSrc: 'media/LISTENING TEST 01.mp3',
+        fallbackAudioSrc: 'Audio/Final%20Thay%20Dinh%20Van%20LISTENING%20ETS%202026%20.mp3'
+    },
+    test02: {
+        id: 'test02',
+        shortName: 'PLACEMENT TEST 02',
+        title: 'ETS 2026 - TEST 02',
+        listeningPdf: 'data/pdf/listening_test_02.pdf',
+        readingPdf: 'data/pdf/reading_test_02.pdf',
+        audioSrc: 'media/LISTENING TEST 02.mp3',
+        fallbackAudioSrc: null
+    }
+};
+
 // State Management
 const state = {
     studentName: '',
     answers: {},
     timeLeft: 120 * 60, // 120 minutes in seconds
     timerInterval: null,
+    selectedTestId: 'test01',
     testData: null,
     isReviewMode: false,
     testMode: null, // "listening", "reading", or "full"
     tabSwitchCount: 0,
-    isTestRunning: false
+    isTestRunning: false,
+    currentReviewQId: null,
+    reviewFilter: 'all'
 };
+
+function getCurrentTestConfig() {
+    return TEST_CONFIGS[state.selectedTestId] || TEST_CONFIGS.test01;
+}
 
 // DOM Elements
 const loginScreen = document.getElementById('login-screen');
@@ -26,11 +55,16 @@ const audioOverlay = document.getElementById('audio-overlay');
 
 // Initialize Application
 function init() {
-    if (window.TEST_DATA) {
-        state.testData = window.TEST_DATA;
-        console.log('Test data loaded:', state.testData);
+    window.TESTS = window.TESTS || {};
+    if (window.TEST_DATA && !window.TESTS.test01) {
+        window.TESTS.test01 = window.TEST_DATA;
+    }
+
+    if (window.TESTS[state.selectedTestId]) {
+        selectTest(state.selectedTestId);
+        console.log('Available tests loaded:', Object.keys(window.TESTS));
     } else {
-        alert("Error loading test data. Please check data/test01.js");
+        alert("Error loading test data. Please check data/test01.js and data/test02.js");
     }
 
     // Event Listeners
@@ -71,6 +105,39 @@ function init() {
         });
     }
 
+    // Review Mode Controls
+    const btnRevPrev = document.getElementById('btn-rev-prev');
+    const btnRevNext = document.getElementById('btn-rev-next');
+    const btnRevExpand = document.getElementById('btn-rev-expand');
+    const btnRevClose = document.getElementById('btn-rev-close');
+    const btnShowResultsAgain = document.getElementById('btn-show-results-again');
+    const btnReviewHome = document.getElementById('btn-review-home');
+
+    if (btnRevPrev) btnRevPrev.addEventListener('click', () => navigateReview(-1));
+    if (btnRevNext) btnRevNext.addEventListener('click', () => navigateReview(1));
+    if (btnRevExpand) {
+        btnRevExpand.addEventListener('click', () => {
+            const panel = document.getElementById('review-detail-panel');
+            if (!panel) return;
+            const expanded = panel.classList.toggle('expanded');
+            btnRevExpand.textContent = expanded ? '⤡ Thu gọn' : '⤢ Mở rộng';
+        });
+    }
+    if (btnRevClose) {
+        btnRevClose.addEventListener('click', () => {
+            const panel = document.getElementById('review-detail-panel');
+            if (panel) panel.classList.add('hidden');
+        });
+    }
+    if (btnShowResultsAgain) {
+        btnShowResultsAgain.addEventListener('click', () => {
+            resultModal.classList.add('active');
+        });
+    }
+    if (btnReviewHome) {
+        btnReviewHome.addEventListener('click', goHome);
+    }
+
     // Tab visibility change detection (anti-cheating)
     document.addEventListener('visibilitychange', () => {
         if (!state.isTestRunning || state.isReviewMode) return;
@@ -79,7 +146,8 @@ function init() {
             state.tabSwitchCount++;
             updateTabBadge();
             const timeRemaining = formatTimeRemaining(state.timeLeft);
-            sendToGoogleForm(state.studentName, `CẢNH BÁO: Rời tab làm bài lần thứ ${state.tabSwitchCount} (Thời gian còn: ${timeRemaining})`);
+            const cfg = getCurrentTestConfig();
+            sendToGoogleForm(state.studentName, `[${cfg.shortName}] CẢNH BÁO: Rời tab làm bài lần thứ ${state.tabSwitchCount} (Thời gian còn: ${timeRemaining})`);
             document.title = `⚠️ CẢNH BÁO: RỜI TAB LẦN ${state.tabSwitchCount}! - TOEIC TEST`;
         } else {
             document.title = 'TOEIC PLACEMENT TEST';
@@ -105,17 +173,94 @@ function handleLogin(e) {
 }
 
 
+window.selectTest = function(testId) {
+    if (!TEST_CONFIGS[testId] || !window.TESTS || !window.TESTS[testId]) {
+        console.error('Test not found:', testId);
+        return;
+    }
+    state.selectedTestId = testId;
+    state.testData = window.TESTS[testId];
+    const cfg = getCurrentTestConfig();
+
+    // Update selector cards UI
+    document.querySelectorAll('.test-select-card').forEach(card => {
+        card.classList.remove('active');
+    });
+    const activeCard = document.getElementById(`select-test-${testId}`);
+    if (activeCard) activeCard.classList.add('active');
+
+    // Sync audio element source for selected test
+    if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+        let sourcesHtml = `<source src="${cfg.audioSrc}" type="audio/mpeg">`;
+        if (cfg.fallbackAudioSrc) {
+            sourcesHtml += `<source src="${cfg.fallbackAudioSrc}" type="audio/mpeg">`;
+        }
+        audio.innerHTML = sourcesHtml;
+        audio.load();
+    }
+};
+
 window.startTest = function(mode) {
+    const cfg = getCurrentTestConfig();
+    if (!state.testData && window.TESTS && window.TESTS[state.selectedTestId]) {
+        state.testData = window.TESTS[state.selectedTestId];
+    }
+
     state.testMode = mode;
+    state.answers = {};
+    state.isReviewMode = false;
     state.tabSwitchCount = 0;
     state.isTestRunning = true;
+    clearInterval(state.timerInterval);
     updateTabBadge();
+
+    // Show active test badge in header
+    const testBadge = document.getElementById('active-test-badge');
+    const testBadgeName = document.getElementById('active-test-name');
+    if (testBadge && testBadgeName) {
+        testBadgeName.textContent = cfg.shortName;
+        testBadge.style.display = 'inline-flex';
+    }
+
+    // Reset audio button for fresh attempt
+    if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.controls = false;
+        audio.load();
+        const btnPlayAudio = document.getElementById('btn-play-audio');
+        if (btnPlayAudio) {
+            btnPlayAudio.style.display = 'inline-block';
+            btnPlayAudio.style.backgroundColor = '#3b82f6';
+            btnPlayAudio.innerText = '▶ BẤM ĐỂ NGHE AUDIO';
+            btnPlayAudio.style.pointerEvents = 'auto';
+        }
+        if (audioOverlay) audioOverlay.classList.add('hidden');
+    }
+    const reviewHeaderActions = document.getElementById('review-header-actions');
+    if (reviewHeaderActions) reviewHeaderActions.style.display = 'none';
+    const reviewFilterBar = document.getElementById('review-filter-bar');
+    if (reviewFilterBar) reviewFilterBar.classList.add('hidden');
+    const reviewPanel = document.getElementById('review-detail-panel');
+    if (reviewPanel) {
+        reviewPanel.classList.add('hidden');
+        reviewPanel.classList.remove('expanded');
+    }
+    const audioNotice = document.querySelector('.audio-notice');
+    if (audioNotice) {
+        audioNotice.textContent = 'BẤM VÀO ĐỂ NGHE. LƯU Ý CHỈ NGHE 1 LẦN DUY NHẤT.';
+        audioNotice.style.color = '#ef4444';
+    }
     
     document.getElementById('home-section').classList.remove('active');
     document.getElementById('pdf-section').classList.add('active');
     document.querySelector('.split-right').style.display = 'flex'; // Hiển thị phiếu trả lời
     document.getElementById('header-timer').style.display = 'block'; // Hiển thị đồng hồ
     document.getElementById('header-submit').style.display = 'block'; // Hiển thị nút nộp bài
+    btnSubmit.innerText = 'Nộp Bài';
+    btnSubmit.style.display = 'block';
     
     // Hide tabs if not full test
     const tabs = document.querySelector('.test-tabs');
@@ -129,6 +274,9 @@ window.startTest = function(mode) {
         tabs.style.display = 'none';
         state.timeLeft = 75 * 60;
     }
+
+    timerDisplay.classList.remove('warning');
+    timerDisplay.textContent = formatTimeRemaining(state.timeLeft);
     
     renderBubbleSheet(mode);
     startTimer();
@@ -186,7 +334,7 @@ function renderBubbleSheet(mode) {
                     
         for (let i = part.start; i <= part.end; i++) {
             const opts = part.options || ['A','B','C','D'];
-            html += `<div class="bubble-row">
+            html += `<div class="bubble-row" id="bubble-row-${i}" onclick="handleBubbleRowClick(${i})">
                         <div class="bubble-qnum">${i}.</div>
                         <div class="bubble-options">`;
             opts.forEach(opt => {
@@ -196,6 +344,7 @@ function renderBubbleSheet(mode) {
                               onclick="selectBubble(${i}, '${opt}')">${opt}</div>`;
             });
             html += `   </div>
+                        <span class="rev-row-icon" id="rev-icon-${i}"></span>
                      </div>`;
         }
         html += `</div>`;
@@ -218,12 +367,14 @@ window.switchSection = function(type) {
     
     // 2. Update PDF Object (recreate to force browser reload after display:none)
     // Use setTimeout to ensure the DOM has applied display: flex before injecting <object>
+    const cfg = getCurrentTestConfig();
+    const pdfPath = type === 'listening' ? cfg.listeningPdf : cfg.readingPdf;
     setTimeout(() => {
         const pdfContainer = document.getElementById('pdf-viewer-container');
         if (pdfContainer) {
             pdfContainer.innerHTML = `
-                <object id="pdf-object" data="data/pdf/${type}_test_01.pdf#toolbar=0&navpanes=0&scrollbar=1" type="application/pdf" width="100%" height="100%">
-                    <p>Trình duyệt của bạn không hỗ trợ xem PDF trực tiếp. <a href="data/pdf/${type}_test_01.pdf">Tải xuống PDF</a>.</p>
+                <object id="pdf-object" data="${pdfPath}#toolbar=0&navpanes=0&scrollbar=1" type="application/pdf" width="100%" height="100%">
+                    <p>Trình duyệt của bạn không hỗ trợ xem PDF trực tiếp. <a href="${pdfPath}">Tải xuống PDF</a>.</p>
                 </object>
             `;
         }
@@ -246,7 +397,7 @@ window.switchSection = function(type) {
 };
 
 window.selectBubble = function(qId, option) {
-    if (state.isReviewMode) return; 
+    if (state.isReviewMode) return;
     state.answers[qId] = option;
     
     const opts = ['A','B','C','D'];
@@ -273,10 +424,11 @@ function submitTest() {
     
     const results = calculateScore();
     
-    // Ghi nhận giờ thoát và nộp bài kèm số lần rời tab
+    // Ghi nhận giờ thoát và nộp bài kèm đề thi & số lần rời tab
+    const cfg = getCurrentTestConfig();
     const scoreStr = `L: ${results.listeningScore}, R: ${results.readingScore}, T: ${results.totalScore}`;
     const tabStr = state.tabSwitchCount > 0 ? ` - Rời tab: ${state.tabSwitchCount} lần` : ` - Rời tab: 0 lần`;
-    sendToGoogleForm(state.studentName, `Nộp bài thi (${state.testMode}) - Điểm: ${scoreStr}${tabStr}`);
+    sendToGoogleForm(state.studentName, `[${cfg.shortName}] Nộp bài thi (${state.testMode}) - Điểm: ${scoreStr}${tabStr}`);
     
     showResults(results);
 }
@@ -337,7 +489,10 @@ function convertReadingScore(correct) {
 }
 
 function showResults(results) {
+    const cfg = getCurrentTestConfig();
     document.getElementById('res-student-name').textContent = state.studentName;
+    const resTestName = document.getElementById('res-test-name');
+    if (resTestName) resTestName.textContent = `${cfg.shortName} (${cfg.title})`;
     
     const lBox = document.getElementById('res-l-correct').parentElement.parentElement;
     const rBox = document.getElementById('res-r-correct').parentElement.parentElement;
@@ -401,6 +556,7 @@ function goHome() {
     if (audio) {
         audio.pause();
         audio.currentTime = 0;
+        audio.controls = false;
         audio.load();
         const btnPlayAudio = document.getElementById('btn-play-audio');
         if (btnPlayAudio) {
@@ -411,8 +567,27 @@ function goHome() {
         }
         audioOverlay.classList.add('hidden');
     }
+    const audioNotice = document.querySelector('.audio-notice');
+    if (audioNotice) {
+        audioNotice.textContent = 'BẤM VÀO ĐỂ NGHE. LƯU Ý CHỈ NGHE 1 LẦN DUY NHẤT.';
+        audioNotice.style.color = '#ef4444';
+    }
     
     // 4. Reset UI visibility
+    const testBadge = document.getElementById('active-test-badge');
+    if (testBadge) testBadge.style.display = 'none';
+    const reviewHeaderActions = document.getElementById('review-header-actions');
+    if (reviewHeaderActions) reviewHeaderActions.style.display = 'none';
+    const reviewFilterBar = document.getElementById('review-filter-bar');
+    if (reviewFilterBar) reviewFilterBar.classList.add('hidden');
+    const reviewPanel = document.getElementById('review-detail-panel');
+    if (reviewPanel) {
+        reviewPanel.classList.add('hidden');
+        reviewPanel.classList.remove('expanded');
+    }
+    state.currentReviewQId = null;
+    state.reviewFilter = 'all';
+    timerDisplay.classList.remove('warning');
     document.querySelector('.split-right').style.display = 'none';
     document.getElementById('header-timer').style.display = 'none';
     document.getElementById('header-submit').style.display = 'none';
@@ -490,13 +665,58 @@ function formatTimeRemaining(totalSec) {
 
 function reviewTest() {
     state.isReviewMode = true;
+    state.reviewFilter = 'all';
     resultModal.classList.remove('active');
     btnSubmit.style.display = 'none';
-    
+
+    const reviewHeaderActions = document.getElementById('review-header-actions');
+    if (reviewHeaderActions) reviewHeaderActions.style.display = 'flex';
+
+    const reviewFilterBar = document.getElementById('review-filter-bar');
+    if (reviewFilterBar) reviewFilterBar.classList.remove('hidden');
+
+    // Unlock audio player in Review Mode so students can replay/seek while reading transcript
+    if (audio) {
+        audio.controls = true;
+        const btnPlayAudio = document.getElementById('btn-play-audio');
+        if (btnPlayAudio) btnPlayAudio.style.display = 'none';
+        if (audioOverlay) audioOverlay.classList.add('hidden');
+        const audioNotice = document.querySelector('.audio-notice');
+        if (audioNotice) {
+            audioNotice.textContent = '🎧 Chế độ Xem Lại: Bạn có thể tua và nghe lại Audio thoải mái.';
+            audioNotice.style.color = '#34d399';
+        }
+    }
+
+    // Reset filter pills UI
+    document.querySelectorAll('.rev-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === 'all');
+    });
+
     const questions = state.testData.questions;
     questions.forEach(q => {
         const userAns = state.answers[q.id];
         const correctAns = q.answer;
+        const row = document.getElementById(`bubble-row-${q.id}`);
+        const iconEl = document.getElementById(`rev-icon-${q.id}`);
+
+        if (row) {
+            row.classList.add('review-clickable');
+            row.classList.remove('rev-hidden', 'review-active');
+            row.dataset.revStatus = !userAns ? 'skipped' : (userAns === correctAns ? 'correct' : 'wrong');
+        }
+        if (iconEl) {
+            if (!userAns) {
+                iconEl.textContent = '–';
+                iconEl.className = 'rev-row-icon skip';
+            } else if (userAns === correctAns) {
+                iconEl.textContent = '✓';
+                iconEl.className = 'rev-row-icon ok';
+            } else {
+                iconEl.textContent = '✗';
+                iconEl.className = 'rev-row-icon bad';
+            }
+        }
         
         const opts = ['A','B','C','D'];
         opts.forEach(opt => {
@@ -514,5 +734,183 @@ function reviewTest() {
             }
         });
     });
+
+    // Open the first question of the active test mode automatically
+    const firstQId = state.testMode === 'reading' ? 101 : 1;
+    openQuestionReview(firstQId);
 }
+
+window.handleBubbleRowClick = function(qId) {
+    if (!state.isReviewMode) return;
+    openQuestionReview(qId);
+};
+
+window.setReviewFilter = function(filter) {
+    state.reviewFilter = filter;
+    document.querySelectorAll('.rev-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    document.querySelectorAll('.bubble-row.review-clickable').forEach(row => {
+        const status = row.dataset.revStatus;
+        const shouldShow = (filter === 'all') || (status === filter);
+        row.classList.toggle('rev-hidden', !shouldShow);
+    });
+};
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function getReviewQuestionRange() {
+    if (state.testMode === 'listening') return { min: 1, max: 100 };
+    if (state.testMode === 'reading') return { min: 101, max: 200 };
+    return { min: 1, max: 200 };
+}
+
+function navigateReview(delta) {
+    if (!state.isReviewMode || state.currentReviewQId === null) return;
+    const range = getReviewQuestionRange();
+    let nextId = state.currentReviewQId + delta;
+    while (nextId >= range.min && nextId <= range.max) {
+        const row = document.getElementById(`bubble-row-${nextId}`);
+        if (!row || !row.classList.contains('rev-hidden')) {
+            openQuestionReview(nextId);
+            return;
+        }
+        nextId += delta;
+    }
+}
+
+window.openQuestionReview = function(qId) {
+    if (!state.isReviewMode || !state.testData || !state.testData.questions) return;
+    const q = state.testData.questions.find(item => item.id === qId);
+    if (!q) return;
+
+    state.currentReviewQId = qId;
+
+    // Auto-switch Listening/Reading tab if in full test mode and crossing 100/101
+    if (state.testMode === 'full') {
+        const isListening = qId <= 100;
+        const lTabActive = document.getElementById('tab-listening').classList.contains('active');
+        if (isListening && !lTabActive) switchSection('listening');
+        else if (!isListening && lTabActive) switchSection('reading');
+    }
+
+    // Highlight active bubble row and scroll it into view gently
+    document.querySelectorAll('.bubble-row.review-active').forEach(r => r.classList.remove('review-active'));
+    const activeRow = document.getElementById(`bubble-row-${qId}`);
+    if (activeRow) {
+        activeRow.classList.add('review-active');
+        activeRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    const panel = document.getElementById('review-detail-panel');
+    const body = document.getElementById('review-panel-body');
+    const qBadge = document.getElementById('rev-q-badge');
+    const partBadge = document.getElementById('rev-part-badge');
+    const statusBadge = document.getElementById('rev-status-badge');
+    const ansSummary = document.getElementById('rev-ans-summary');
+    const btnPrev = document.getElementById('btn-rev-prev');
+    const btnNext = document.getElementById('btn-rev-next');
+
+    const userAns = state.answers[qId];
+    const correctAns = q.answer;
+    const range = getReviewQuestionRange();
+
+    qBadge.textContent = `Câu ${qId}`;
+    partBadge.textContent = `Part ${q.part}`;
+
+    if (!userAns) {
+        statusBadge.textContent = '⬜ Chưa trả lời';
+        statusBadge.className = 'rev-status-badge skipped';
+        ansSummary.innerHTML = `Đáp án đúng: <strong style="color:#34d399;">${correctAns}</strong>`;
+    } else if (userAns === correctAns) {
+        statusBadge.textContent = '✓ Chính xác';
+        statusBadge.className = 'rev-status-badge correct';
+        ansSummary.innerHTML = `Bạn chọn: <strong style="color:#34d399;">${userAns}</strong>`;
+    } else {
+        statusBadge.textContent = '✗ Chưa đúng';
+        statusBadge.className = 'rev-status-badge wrong';
+        ansSummary.innerHTML = `Bạn chọn: <strong style="color:#f87171;">${userAns}</strong> • Đáp án đúng: <strong style="color:#34d399;">${correctAns}</strong>`;
+    }
+
+    if (btnPrev) btnPrev.disabled = qId <= range.min;
+    if (btnNext) btnNext.disabled = qId >= range.max;
+
+    let html = '';
+
+    // 1. Question & Options (show if real questionText or non-placeholder options exist)
+    const hasRealOptions = Array.isArray(q.options) && q.options.some(o => {
+        const text = typeof o === 'string' ? o : (o && o.text) || '';
+        return text && !/^Lựa chọn [A-D]$/.test(text.trim());
+    });
+
+    if (q.questionText || hasRealOptions) {
+        html += `<div class="rev-section">
+                    <div class="rev-section-title q-title">📋 Câu hỏi &amp; Phương án</div>`;
+        if (q.questionText) {
+            html += `<div class="rev-question-text">${escapeHtml(q.questionText)}</div>`;
+        }
+        if (hasRealOptions) {
+            const letters = ['A', 'B', 'C', 'D'];
+            html += `<div class="rev-options-list">`;
+            q.options.forEach((opt, idx) => {
+                const letter = letters[idx] || '';
+                const rawText = typeof opt === 'string' ? opt : (opt && opt.text) || '';
+                const formatted = /^\([A-D]\)/.test(rawText.trim()) ? rawText : `(${letter}) ${rawText}`;
+                let cls = 'rev-option-item';
+                if (letter === correctAns) cls += ' is-correct';
+                else if (letter === userAns && userAns !== correctAns) cls += ' is-wrong-user';
+                html += `<div class="${cls}">${escapeHtml(formatted)}</div>`;
+            });
+            html += `</div>`;
+        }
+        html += `</div>`;
+    }
+
+    // 2. Transcript (for Listening Part 1-4)
+    const hasRealTranscript = q.transcript && q.transcript.trim() && !q.transcript.includes('chưa được nhập');
+    if (q.part <= 4 && hasRealTranscript) {
+        const hasVi = q.transcriptVi && q.transcriptVi.trim();
+        html += `<div class="rev-section">
+                    <div class="rev-section-title tr-title">🎧 Transcript Listening</div>`;
+        if (hasVi) {
+            html += `<div class="rev-transcript-grid">
+                        <div class="rev-transcript-col">
+                            <div class="rev-transcript-lang">English (Nguyên văn)</div>
+                            <div class="rev-transcript-text">${escapeHtml(q.transcript)}</div>
+                        </div>
+                        <div class="rev-transcript-col">
+                            <div class="rev-transcript-lang">Tiếng Việt (Dịch nghĩa)</div>
+                            <div class="rev-transcript-text vi">${escapeHtml(q.transcriptVi)}</div>
+                        </div>
+                    </div>`;
+        } else {
+            html += `<div class="rev-transcript-col">
+                        <div class="rev-transcript-text">${escapeHtml(q.transcript)}</div>
+                     </div>`;
+        }
+        html += `</div>`;
+    }
+
+    // 3. Detailed Explanation
+    const hasRealExp = q.explanation && q.explanation.trim() && !q.explanation.includes('chưa được nhập');
+    html += `<div class="rev-section exp-box">
+                <div class="rev-section-title exp-title">💡 Giải thích chi tiết</div>
+                <div class="rev-explanation-text">${
+                    hasRealExp
+                        ? escapeHtml(q.explanation)
+                        : 'Giải thích chi tiết cho đề thi này đang được cập nhật.'
+                }</div>
+             </div>`;
+
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    panel.classList.remove('hidden');
+};
 

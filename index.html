@@ -39,6 +39,9 @@
                     <span class="label">Thí sinh:</span>
                     <span id="display-name" class="value"></span>
                 </div>
+                <div id="active-test-badge" class="test-badge" style="display: none;">
+                    📝 <span id="active-test-name">PLACEMENT TEST 01</span>
+                </div>
                 <div id="tab-warning-badge" class="tab-badge" style="display: none;">
                     ⚠️ Rời tab: <span id="tab-badge-count">0</span>
                 </div>
@@ -48,6 +51,10 @@
             </div>
             <div class="header-right" id="header-submit" style="display: none;">
                 <button id="btn-submit-test" class="btn btn-danger">Nộp Bài</button>
+                <div id="review-header-actions" class="review-header-actions" style="display: none;">
+                    <button id="btn-show-results-again" class="btn btn-primary btn-sm">📊 Xem Điểm</button>
+                    <button id="btn-review-home" class="btn btn-secondary btn-sm">🏠 Trang Chủ</button>
+                </div>
             </div>
         </header>
 
@@ -86,6 +93,26 @@
                             </div>
                         </div>
                         
+                        <div class="test-selector-box">
+                            <div class="test-selector-header">📚 Chọn Đề Thi (ETS 2026)</div>
+                            <div class="test-selector-grid">
+                                <button type="button" class="test-select-card active" id="select-test-test01" onclick="selectTest('test01')">
+                                    <div class="test-card-top">
+                                        <span class="test-card-title">PLACEMENT TEST 01</span>
+                                        <span class="test-card-check">✓ Đang chọn</span>
+                                    </div>
+                                    <div class="test-card-meta">ETS 2026 - Test 01 • 200 câu • 120 phút</div>
+                                </button>
+                                <button type="button" class="test-select-card" id="select-test-test02" onclick="selectTest('test02')">
+                                    <div class="test-card-top">
+                                        <span class="test-card-title">PLACEMENT TEST 02 <span class="test-card-new">MỚI</span></span>
+                                        <span class="test-card-check">✓ Đang chọn</span>
+                                    </div>
+                                    <div class="test-card-meta">ETS 2026 - Test 02 • 200 câu • 120 phút</div>
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="test-modes" style="display: flex; gap: 15px; margin-top: 20px;">
                             <button class="btn btn-primary" onclick="startTest('listening')" style="flex: 1;">🎧 Thi LISTENING (45p)</button>
                             <button class="btn btn-primary" onclick="startTest('reading')" style="flex: 1; background-color: #8b5cf6;">📖 Thi READING (75p)</button>
@@ -100,10 +127,31 @@
                         <button class="tab-btn active" id="tab-listening" onclick="switchSection('listening')">LISTENING TEST</button>
                         <button class="tab-btn" id="tab-reading" onclick="switchSection('reading')">READING TEST</button>
                     </div>
-                    <div id="pdf-viewer-container" style="flex: 1; width: 100%;">
+                    <div id="pdf-viewer-container" style="flex: 1; width: 100%; min-height: 0;">
                         <object id="pdf-object" data="data/pdf/listening_test_01.pdf#toolbar=0&navpanes=0&scrollbar=1" type="application/pdf" width="100%" height="100%">
                             <p>Trình duyệt của bạn không hỗ trợ xem PDF trực tiếp. <a href="data/pdf/listening_test_01.pdf">Tải xuống PDF</a>.</p>
                         </object>
+                    </div>
+
+                    <!-- Detailed Explanation & Transcript Panel (Review Mode) -->
+                    <div id="review-detail-panel" class="review-detail-panel hidden">
+                        <div class="review-panel-header">
+                            <div class="review-panel-title-group">
+                                <span id="rev-q-badge" class="rev-q-badge">Câu 1</span>
+                                <span id="rev-part-badge" class="rev-part-badge">Part 1</span>
+                                <span id="rev-status-badge" class="rev-status-badge"></span>
+                                <span id="rev-ans-summary" class="rev-ans-summary"></span>
+                            </div>
+                            <div class="review-panel-controls">
+                                <button type="button" id="btn-rev-prev" class="rev-ctrl-btn" title="Câu trước">◀ Trước</button>
+                                <button type="button" id="btn-rev-next" class="rev-ctrl-btn" title="Câu tiếp theo">Sau ▶</button>
+                                <button type="button" id="btn-rev-expand" class="rev-ctrl-btn" title="Mở rộng / Thu gọn">⤢ Mở rộng</button>
+                                <button type="button" id="btn-rev-close" class="rev-ctrl-btn rev-ctrl-close" title="Ẩn bảng giải thích">✕</button>
+                            </div>
+                        </div>
+                        <div id="review-panel-body" class="review-panel-body">
+                            <!-- Rendered dynamically in review mode -->
+                        </div>
                     </div>
                 </div>
             </main>
@@ -130,6 +178,15 @@
                     </div>
                 </div>
 
+                <div id="review-filter-bar" class="review-filter-bar hidden">
+                    <div class="review-hint">📖 Bấm vào từng câu để xem Giải thích &amp; Transcript</div>
+                    <div class="review-filter-pills">
+                        <button type="button" class="rev-filter-btn active" data-filter="all" onclick="setReviewFilter('all')">Tất cả</button>
+                        <button type="button" class="rev-filter-btn" data-filter="wrong" onclick="setReviewFilter('wrong')">❌ Sai</button>
+                        <button type="button" class="rev-filter-btn" data-filter="skipped" onclick="setReviewFilter('skipped')">⬜ Bỏ trống</button>
+                    </div>
+                </div>
+
                 <div class="bubble-sheet-container" id="bubble-sheet">
                     <!-- Bubbles injected here -->
                 </div>
@@ -145,6 +202,7 @@
             <h2>Kết Quả Bài Thi</h2>
             <div class="result-details">
                 <p>Thí sinh: <strong id="res-student-name"></strong></p>
+                <p style="margin-top: 6px; color: var(--text-muted); font-size: 14px;">Đề thi: <strong id="res-test-name" style="color: #a5b4fc;"></strong></p>
                 <div class="score-grid">
                     <div class="score-box">
                         <h3>Listening</h3>
@@ -192,6 +250,7 @@
     </div>
 
     <script src="data/test01.js"></script>
+    <script src="data/test02.js"></script>
     <script src="js/app.js"></script>
     
     <!-- Signature -->
