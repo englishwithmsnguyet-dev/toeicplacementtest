@@ -926,6 +926,13 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;');
 }
 
+function formatRichText(str) {
+    if (!str) return '';
+    return escapeHtml(str)
+        .replace(/`([^`]+)`/g, '<span class="exp-term">$1</span>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
 function getReviewQuestionRange() {
     if (state.testMode === 'listening') return { min: 1, max: 100 };
     if (state.testMode === 'reading') return { min: 101, max: 200 };
@@ -1064,7 +1071,7 @@ window.openQuestionReview = function(qId) {
                 <div class="rev-section-title exp-title">💡 Giải thích chi tiết</div>
                 <div class="rev-explanation-text">${
                     hasRealExp
-                        ? escapeHtml(q.explanation)
+                        ? formatRichText(q.explanation)
                         : 'Giải thích chi tiết cho đề thi này đang được cập nhật.'
                 }</div>
              </div>`;

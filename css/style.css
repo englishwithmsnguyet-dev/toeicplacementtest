@@ -2973,3 +2973,23 @@ body.dark-theme .rev-transcript-text { color: #f1f5f9 !important; }
 body.dark-theme .rev-transcript-text.vi { color: #cbd5e1 !important; }
 body.dark-theme .rev-section.exp-box { background: rgba(16, 185, 129, 0.12) !important; border-color: rgba(16, 185, 129, 0.35) !important; border-left-color: #10b981 !important; }
 body.dark-theme .rev-explanation-text { color: #f1f5f9 !important; }
+
+/* Inline Highlighted Keyword Pills in Detailed Explanations */
+.exp-term {
+    display: inline-block;
+    padding: 0 7px;
+    margin: 0 2px;
+    border-radius: 6px;
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    font-weight: 600;
+    font-size: 0.94em;
+    line-height: 1.45;
+}
+
+body.dark-theme .exp-term {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.38);
+}
