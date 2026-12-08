@@ -926,11 +926,125 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;');
 }
 
-function formatRichText(str) {
+function formatTranscriptHtml(str) {
     if (!str) return '';
     return escapeHtml(str)
-        .replace(/`([^`]+)`/g, '<span class="exp-term">$1</span>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        .split('\n')
+        .map(line => {
+            const trimmed = line.trim();
+            if (!trimmed) return '<div class="tr-spacer"></div>';
+            let formatted = trimmed;
+            // Highlight speaker turns (W:, M:, M1:, M2:, W1:, W2:, Q:, Câu hỏi:, Nữ:, Nam:, etc.)
+            formatted = formatted.replace(
+                /^((?:[WM]\d?|Q|Câu hỏi|Người nói|Nữ\s*\d?|Nam\s*\d?|Người (?:nữ|nam)\s*\d?):)\s*/i,
+                (m, label) => {
+                    const isWoman = /^(W|Nữ|Người nữ)/i.test(label);
+                    const isMan = /^(M|Nam|Người nam)/i.test(label);
+                    const cls = isWoman ? 'tr-spk-w' : (isMan ? 'tr-spk-m' : 'tr-spk-q');
+                    return `<span class="tr-speaker ${cls}">${label}</span> `;
+                }
+            );
+            // Highlight (A) (B) (C) (D) at line start
+            formatted = formatted.replace(
+                /^(\([A-D]\))\s*/,
+                '<span class="tr-opt-tag">$1</span> '
+            );
+            return `<div class="tr-line">${formatted}</div>`;
+        })
+        .join('');
+}
+
+function formatInlineExp(text, correctAns) {
+    let s = escapeHtml(text);
+    // 1. Backtick keywords -> bold sky-blue pill
+    s = s.replace(/`([^`]+)`/g, '<span class="exp-term">$1</span>');
+    // 2. Bold markdown **...**
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // 3. Double-quoted English/Vietnamese evidence quotes -> italic highlighted quote
+    s = s.replace(/&quot;([^&]{3,}?)&quot;/g, '<span class="exp-quote">“$1”</span>');
+    // 4. Option badges (A), (B), (C), (D)
+    s = s.replace(/\(([A-D])\)/g, (m, letter) => {
+        const cls = letter === correctAns ? 'exp-opt-badge is-correct' : 'exp-opt-badge';
+        return `<span class="${cls}">(${letter})</span>`;
+    });
+    // 5. Styled arrows -> / →
+    s = s.replace(/\s*(?:→|-&gt;)\s*/g, ' <span class="exp-arrow">→</span> ');
+    // 6. Highlight conclusion phrases like "Chọn (X)", "chọn (X)", "Đáp án đúng là (X)"
+    s = s.replace(/(Đáp án đúng(?:\s+là)?|Chọn|chọn)(\s*<span class="exp-opt-badge is-correct">)/g, '<strong class="exp-win-label">$1</strong>$2');
+    return s;
+}
+
+function formatExplanationHtml(str, correctAns) {
+    if (!str) return '';
+    const labelRules = [
+        { re: /^(Câu hỏi(?:\s*\([^)]+\))?|Dịch câu hỏi)\s*:\s*/i, cls: 'lbl-question', icon: '🎯' },
+        { re: /^(Dạng câu hỏi)\s*:\s*/i, cls: 'lbl-type', icon: '🏷️' },
+        { re: /^(Đáp án đúng)\s*:\s*/i, cls: 'lbl-answer', icon: '✅' },
+        { re: /^(Dẫn chứng(?:\s*\([^)]+\))?|Bằng chứng|Kết hợp hình ảnh|Kết nối thông tin(?:\s+[^:]+)?)\s*:\s*/i, cls: 'lbl-evidence', icon: '🔍' },
+        { re: /^(Phân tích(?:\s+[^:]+)?|Giải thích|Paraphrase|Suy luận)\s*:\s*/i, cls: 'lbl-analysis', icon: '💡' },
+        { re: /^(Loại trừ|Loại các phương án khác|Đối chiếu loại trừ(?:\s*\([^)]+\))?)\s*:\s*/i, cls: 'lbl-distractor', icon: '🚫' },
+        { re: /^(Dịch nghĩa(?:\s+[^:]+)?)\s*:\s*/i, cls: 'lbl-trans', icon: '🇻🇳' },
+        { re: /^(Từ vựng(?:\s+[^:]+)?)\s*:\s*/i, cls: 'lbl-vocab', icon: '📚' }
+    ];
+
+    let inVocabBlock = false;
+    return str.split('\n').map(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return '';
+
+        const isSubBullet = /^[-–]\s+/.test(line);
+        const cleanLine = line.replace(/^[•\-–]\s+/, '');
+
+        // Check section label match
+        for (const rule of labelRules) {
+            const match = cleanLine.match(rule.re);
+            if (match) {
+                const labelText = match[1];
+                const rest = cleanLine.slice(match[0].length);
+                inVocabBlock = (rule.cls === 'lbl-vocab');
+
+                let restHtml = formatInlineExp(rest, correctAns);
+                // Style vocabulary pairs: English word (Vietnamese meaning)
+                if (rule.cls === 'lbl-vocab' && rest) {
+                    restHtml = escapeHtml(rest).replace(
+                        /([A-Za-z][A-Za-z0-9\s\-/'’]+?)\s*\(([^)]+)\)/g,
+                        '<strong class="exp-vocab-en">$1</strong> <em class="exp-vocab-vi">($2)</em>'
+                    );
+                }
+                const rowExtra = rule.cls === 'lbl-trans' ? ' exp-row-trans' :
+                                 rule.cls === 'lbl-answer' ? ' exp-row-answer' :
+                                 rule.cls === 'lbl-vocab' ? ' exp-row-vocab' : '';
+                return `<div class="exp-row${rowExtra}">
+                            <span class="exp-label ${rule.cls}">${rule.icon} ${escapeHtml(labelText)}:</span>
+                            <span class="exp-row-content">${restHtml}</span>
+                        </div>`;
+            }
+        }
+
+        // Sub-bullet items (options - (A)..., vocab items - word: meaning, passage items - Đoạn 1...)
+        if (isSubBullet) {
+            const optMatch = cleanLine.match(/^\(([A-D])\)\s*/);
+            if (optMatch) {
+                const isCorrectOpt = optMatch[1] === correctAns;
+                return `<div class="exp-sub-item ${isCorrectOpt ? 'is-correct-opt' : 'is-other-opt'}">${formatInlineExp(cleanLine, correctAns)}</div>`;
+            }
+            if (inVocabBlock && cleanLine.includes(':')) {
+                const idx = cleanLine.indexOf(':');
+                const word = cleanLine.slice(0, idx).trim();
+                const meaning = cleanLine.slice(idx + 1).trim();
+                return `<div class="exp-sub-item exp-vocab-line"><strong class="exp-vocab-en">${escapeHtml(word)}</strong>: <em class="exp-vocab-vi">${escapeHtml(meaning)}</em></div>`;
+            }
+            // Passage reference like "Đoạn 1 (E-mail): ..." or "Câu trước [132]: ..."
+            const refMatch = cleanLine.match(/^((?:Đoạn|Văn bản|Câu trước|Câu sau|Câu)\s+[^:]+):\s*(.*)$/);
+            if (refMatch) {
+                return `<div class="exp-sub-item"><strong class="exp-ref-tag">${escapeHtml(refMatch[1])}:</strong> ${formatInlineExp(refMatch[2], correctAns)}</div>`;
+            }
+            return `<div class="exp-sub-item">${formatInlineExp(cleanLine, correctAns)}</div>`;
+        }
+
+        inVocabBlock = false;
+        return `<div class="exp-row exp-paragraph">${formatInlineExp(cleanLine, correctAns)}</div>`;
+    }).filter(Boolean).join('');
 }
 
 function getReviewQuestionRange() {
@@ -1050,16 +1164,16 @@ window.openQuestionReview = function(qId) {
             html += `<div class="rev-transcript-grid">
                         <div class="rev-transcript-col">
                             <div class="rev-transcript-lang">English (Nguyên văn)</div>
-                            <div class="rev-transcript-text">${escapeHtml(q.transcript)}</div>
+                            <div class="rev-transcript-text">${formatTranscriptHtml(q.transcript)}</div>
                         </div>
                         <div class="rev-transcript-col">
                             <div class="rev-transcript-lang">Tiếng Việt (Dịch nghĩa)</div>
-                            <div class="rev-transcript-text vi">${escapeHtml(q.transcriptVi)}</div>
+                            <div class="rev-transcript-text vi">${formatTranscriptHtml(q.transcriptVi)}</div>
                         </div>
                     </div>`;
         } else {
             html += `<div class="rev-transcript-col">
-                        <div class="rev-transcript-text">${escapeHtml(q.transcript)}</div>
+                        <div class="rev-transcript-text">${formatTranscriptHtml(q.transcript)}</div>
                      </div>`;
         }
         html += `</div>`;
@@ -1068,10 +1182,10 @@ window.openQuestionReview = function(qId) {
     // 3. Detailed Explanation
     const hasRealExp = q.explanation && q.explanation.trim() && !q.explanation.includes('chưa được nhập');
     html += `<div class="rev-section exp-box">
-                <div class="rev-section-title exp-title">💡 Giải thích chi tiết</div>
+                <div class="rev-section-title exp-title">💡 Giải thích đáp án chi tiết</div>
                 <div class="rev-explanation-text">${
                     hasRealExp
-                        ? formatRichText(q.explanation)
+                        ? formatExplanationHtml(q.explanation, correctAns)
                         : 'Giải thích chi tiết cho đề thi này đang được cập nhật.'
                 }</div>
              </div>`;
