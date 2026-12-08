@@ -9,8 +9,8 @@ const TEST_CONFIGS = {
         id: 'test01',
         shortName: 'PLACEMENT TEST 01',
         title: 'ETS 2026 - TEST 01',
-        listeningPdf: 'data/pdf/listening_test_01.pdf',
-        readingPdf: 'data/pdf/reading_test_01.pdf',
+        listeningPdf: 'data/pdf/listening_test_01.pdf?v=20261209_v4',
+        readingPdf: 'data/pdf/reading_test_01.pdf?v=20261209_v4',
         audioSrc: 'media/LISTENING TEST 01.mp3',
         fallbackAudioSrc: 'Audio/Final%20Thay%20Dinh%20Van%20LISTENING%20ETS%202026%20.mp3'
     },

@@ -787,7 +787,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "B",
             "explanation": "Giải thích cho câu 56 chưa được nhập.",
             "transcript": "Audio transcript chưa được nhập.",
             "groupImage": "images/test01_raw/lc_page_9.png"
@@ -1087,7 +1087,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "A",
             "explanation": "Giải thích cho câu 76 chưa được nhập.",
             "transcript": "Audio transcript chưa được nhập.",
             "groupImage": "images/test01_raw/lc_page_12.png"
@@ -1462,7 +1462,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 101 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1476,7 +1476,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "A",
             "explanation": "Giải thích cho câu 102 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1490,7 +1490,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "A",
             "explanation": "Giải thích cho câu 103 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1504,7 +1504,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "B",
             "explanation": "Giải thích cho câu 104 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1518,7 +1518,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 105 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1546,7 +1546,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 107 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1560,7 +1560,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 108 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_2.png"
         },
@@ -1574,7 +1574,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 109 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_3.png"
         },
@@ -1630,7 +1630,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 113 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_3.png"
         },
@@ -1644,7 +1644,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 114 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_3.png"
         },
@@ -1658,7 +1658,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 115 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_3.png"
         },
@@ -1672,7 +1672,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "D",
             "explanation": "Giải thích cho câu 116 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_3.png"
         },
@@ -1700,7 +1700,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 118 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1714,7 +1714,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 119 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1728,7 +1728,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 120 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1742,7 +1742,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "D",
             "explanation": "Giải thích cho câu 121 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1756,7 +1756,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 122 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1770,7 +1770,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 123 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1784,7 +1784,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 124 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_4.png"
         },
@@ -1798,7 +1798,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 125 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_5.png"
         },
@@ -1826,7 +1826,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "D",
             "explanation": "Giải thích cho câu 127 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_5.png"
         },
@@ -1840,7 +1840,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "D",
             "explanation": "Giải thích cho câu 128 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_5.png"
         },
@@ -1854,7 +1854,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 129 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_5.png"
         },
@@ -1868,7 +1868,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 130 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_5.png"
         },
@@ -1882,7 +1882,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "D",
             "explanation": "Giải thích cho câu 131 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_6.png"
         },
@@ -1896,7 +1896,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "C",
             "explanation": "Giải thích cho câu 132 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_6.png"
         },
@@ -1910,7 +1910,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "A",
             "explanation": "Giải thích cho câu 133 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_6.png"
         },
@@ -1938,7 +1938,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "D",
             "explanation": "Giải thích cho câu 135 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_7.png"
         },
@@ -1994,7 +1994,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 139 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_8.png"
         },
@@ -2008,7 +2008,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "C",
             "explanation": "Giải thích cho câu 140 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_8.png"
         },
@@ -2022,7 +2022,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 141 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_8.png"
         },
@@ -2050,7 +2050,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 143 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_9.png"
         },
@@ -2078,7 +2078,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "B",
             "explanation": "Giải thích cho câu 145 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_9.png"
         },
@@ -2092,7 +2092,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "A",
             "explanation": "Giải thích cho câu 146 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_9.png"
         },
@@ -2106,7 +2106,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 147 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_10.png"
         },
@@ -2120,7 +2120,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 148 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_10.png"
         },
@@ -2134,7 +2134,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 149 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_11.png"
         },
@@ -2176,7 +2176,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 152 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_12.png"
         },
@@ -2190,7 +2190,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 153 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_13.png"
         },
@@ -2204,7 +2204,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 154 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_13.png"
         },
@@ -2218,7 +2218,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 155 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_14.png"
         },
@@ -2246,7 +2246,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 157 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_14.png"
         },
@@ -2288,7 +2288,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 160 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_15.png"
         },
@@ -2302,7 +2302,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "C",
             "explanation": "Giải thích cho câu 161 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_16.png"
         },
@@ -2316,7 +2316,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 162 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_16.png"
         },
@@ -2330,7 +2330,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 163 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_16.png"
         },
@@ -2344,7 +2344,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 164 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_17.png"
         },
@@ -2358,7 +2358,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "B",
             "explanation": "Giải thích cho câu 165 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_17.png"
         },
@@ -2372,7 +2372,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 166 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_17.png"
         },
@@ -2400,7 +2400,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 168 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_18.png"
         },
@@ -2414,7 +2414,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "B",
             "explanation": "Giải thích cho câu 169 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_18.png"
         },
@@ -2428,7 +2428,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 170 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_18.png"
         },
@@ -2442,7 +2442,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "A",
             "explanation": "Giải thích cho câu 171 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_18.png"
         },
@@ -2456,7 +2456,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "D",
             "explanation": "Giải thích cho câu 172 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_19.png"
         },
@@ -2470,7 +2470,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 173 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_19.png"
         },
@@ -2484,7 +2484,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 174 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_19.png"
         },
@@ -2498,7 +2498,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 175 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_19.png"
         },
@@ -2512,7 +2512,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "A",
             "explanation": "Giải thích cho câu 176 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_20.png"
         },
@@ -2526,7 +2526,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "D",
             "explanation": "Giải thích cho câu 177 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_20.png"
         },
@@ -2540,7 +2540,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 178 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_20.png"
         },
@@ -2554,7 +2554,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 179 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_20.png"
         },
@@ -2568,7 +2568,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 180 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_20.png"
         },
@@ -2582,7 +2582,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "D",
             "explanation": "Giải thích cho câu 181 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_21.png"
         },
@@ -2596,7 +2596,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 182 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_21.png"
         },
@@ -2624,7 +2624,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "C",
             "explanation": "Giải thích cho câu 184 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_21.png"
         },
@@ -2638,7 +2638,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 185 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_21.png"
         },
@@ -2652,7 +2652,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "B",
             "explanation": "Giải thích cho câu 186 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_22.png"
         },
@@ -2680,7 +2680,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "B",
             "explanation": "Giải thích cho câu 188 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_22.png"
         },
@@ -2708,7 +2708,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "D",
             "explanation": "Giải thích cho câu 190 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_22.png"
         },
@@ -2722,7 +2722,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 191 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_23.png"
         },
@@ -2736,7 +2736,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 192 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_23.png"
         },
@@ -2764,7 +2764,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "A",
             "explanation": "Giải thích cho câu 194 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_23.png"
         },
@@ -2778,7 +2778,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "B",
+            "answer": "A",
             "explanation": "Giải thích cho câu 195 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_23.png"
         },
@@ -2792,7 +2792,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "B",
             "explanation": "Giải thích cho câu 196 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_24.png"
         },
@@ -2806,7 +2806,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "A",
             "explanation": "Giải thích cho câu 197 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_24.png"
         },
@@ -2820,7 +2820,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "C",
+            "answer": "D",
             "explanation": "Giải thích cho câu 198 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_24.png"
         },
@@ -2834,7 +2834,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "A",
+            "answer": "C",
             "explanation": "Giải thích cho câu 199 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_24.png"
         },
@@ -2848,7 +2848,7 @@ window.TEST_DATA = {
                 "Lựa chọn C",
                 "Lựa chọn D"
             ],
-            "answer": "D",
+            "answer": "A",
             "explanation": "Giải thích cho câu 200 chưa được nhập.",
             "groupImage": "images/test01_raw/rc_page_24.png"
         }
