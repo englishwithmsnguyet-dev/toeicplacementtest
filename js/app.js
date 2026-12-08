@@ -182,6 +182,9 @@ function init() {
         btnReviewHome.addEventListener('click', goHome);
     }
 
+    // Initialize Light/Dark Theme Toggle (Bật Đèn / Tắt Đèn)
+    initThemeToggle();
+
     // Tab visibility change detection (anti-cheating)
     document.addEventListener('visibilitychange', () => {
         if (!state.isTestRunning || state.isReviewMode || state.isTeacher) return;
@@ -722,6 +725,42 @@ function goHome() {
     // 5. Reset Bubble Sheet text
     btnSubmit.innerText = 'Nộp Bài';
     btnSubmit.style.display = 'block';
+}
+
+// Light/Dark Theme Toggle (Bật Đèn / Tắt Đèn)
+function applyTheme(isDark) {
+    document.body.classList.toggle('dark-theme', isDark);
+    const icon = document.getElementById('theme-toggle-icon');
+    const label = document.getElementById('theme-toggle-label');
+    const btn = document.getElementById('theme-toggle-btn');
+    if (icon) {
+        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    if (label) {
+        label.textContent = isDark ? 'Bật Đèn' : 'Tắt Đèn';
+    }
+    if (btn) {
+        btn.title = isDark ? 'Chuyển sang giao diện sáng (Bật Đèn)' : 'Chuyển sang giao diện tối (Tắt Đèn)';
+    }
+}
+
+function initThemeToggle() {
+    let savedDark = false;
+    try {
+        savedDark = localStorage.getItem('toeic_placement_theme') === 'dark';
+    } catch (e) {}
+    applyTheme(savedDark);
+
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) {
+        btn.addEventListener('click', () => {
+            const nextDark = !document.body.classList.contains('dark-theme');
+            applyTheme(nextDark);
+            try {
+                localStorage.setItem('toeic_placement_theme', nextDark ? 'dark' : 'light');
+            } catch (e) {}
+        });
+    }
 }
 
 // Tab Switch Anti-Cheat Helpers
