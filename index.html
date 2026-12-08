@@ -5,29 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TOEIC PLACEMENT TEST</title>
     <!-- Change font to Roboto Serif Light -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=20261209_v1">
     <link rel="stylesheet" href="flower_garden.css">
 </head>
 <body>
-    <!-- Login Screen -->
-    <div id="login-screen" class="screen active glass-panel">
-        <div class="login-container">
-            <div class="logo" style="margin-bottom: 14px;">
-                <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; margin: 0 auto; border: 3px solid #6366f1; box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);">
-                    <img src="miss_nguyet.jpg" alt="English with Miss Nguyet" style="width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;">
+    <!-- Login Screen (Miss Nguyet Signature Login Card) -->
+    <div id="login-screen" class="screen active">
+        <div class="login-card-custom">
+            <!-- Miss Nguyet Avatar Brand Ring -->
+            <div class="login-teacher-avatar-wrap">
+                <div class="login-teacher-halo">
+                    <img src="miss_nguyet.jpg" alt="Miss Nguyet" class="login-teacher-avatar">
                 </div>
+                <span class="login-teacher-badge">
+                    <i class="fa-solid fa-certificate"></i> LEAD INSTRUCTOR
+                </span>
             </div>
-            <div style="font-size: 0.85rem; font-weight: 800; color: #6366f1; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px;">ENGLISH WITH MISS NGUYET</div>
-            <h1>TOEIC PLACEMENT TEST</h1>
-            
-            <form id="login-form">
-                <div class="input-group">
-                    <label for="fullName">Họ và Tên</label>
-                    <input type="text" id="fullName" placeholder="Nhập họ và tên của bạn" required autocomplete="off">
+
+            <div class="login-brand-tag">
+                <i class="fa-solid fa-graduation-cap"></i> Welcome to Miss Nguyet's Class!
+            </div>
+            <div class="login-course-title">TOEIC PLACEMENT TEST (200 CÂU • 120 PHÚT)</div>
+            <h1 class="login-title-custom">NHẬP THÔNG TIN<br/>ĐỂ BẮT ĐẦU THI 🚀</h1>
+
+            <form id="login-form" novalidate>
+                <div class="input-group-custom">
+                    <label for="fullName">
+                        <i class="fa-solid fa-user-pen" style="color: #6366f1;"></i> HỌ VÀ TÊN HỌC VIÊN:
+                    </label>
+                    <input type="text" id="fullName" placeholder="Nhập đầy đủ họ và tên của bạn..." required autocomplete="off" spellcheck="false">
                 </div>
-                <button type="submit" class="btn btn-primary">Bắt Đầu Làm Bài</button>
+
+                <div class="input-group-custom">
+                    <label for="classCode">
+                        <i class="fa-solid fa-chalkboard-user" style="color: #0284c7;"></i> MÃ LỚP HỌC:
+                    </label>
+                    <input type="text" id="classCode" placeholder="Nhập mã lớp học..." required autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="input-group-custom">
+                    <label for="accessPassword">
+                        <i class="fa-solid fa-key" style="color: #eab308;"></i> MẬT KHẨU TRUY CẬP:
+                    </label>
+                    <div class="pwd-input-wrap">
+                        <input type="password" id="accessPassword" placeholder="Nhập mật khẩu truy cập..." required autocomplete="off">
+                        <button type="button" id="btn-toggle-pwd" class="btn-toggle-pwd" title="Hiện/Ẩn mật khẩu" aria-label="Hiện/Ẩn mật khẩu">
+                            <i class="fa-regular fa-eye" id="toggle-pwd-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="login-error-msg" role="alert" style="display: none;"></div>
+
+                <button type="submit" id="btn-start-login" class="btn-login-custom">
+                    <span>BẮT ĐẦU LÀM BÀI</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
             </form>
+
+            <div class="login-footer-signature">
+                <a href="https://www.facebook.com/MsNguyetTOEIC" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-brands fa-facebook" style="color: #1877f2;"></i>
+                    <span>ENGLISH WITH MISS NGUYET</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -192,7 +235,7 @@
     </div>
 
     <script src="data/test01.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261209_v1"></script>
     
     <!-- Signature -->
     <a href="https://www.facebook.com/MsNguyetTOEIC" target="_blank" class="brand-signature">

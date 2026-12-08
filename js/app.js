@@ -1,7 +1,13 @@
 
+// Auth Configuration
+const ALLOWED_CLASSES = ['TOEIC2026'];
+const REQUIRED_PASSWORD = 'STUDYHARD';
+
 // State Management
 const state = {
     studentName: '',
+    studentClass: '',
+    isTeacher: false,
     answers: {},
     timeLeft: 120 * 60, // 120 minutes in seconds
     timerInterval: null,
@@ -35,6 +41,28 @@ function init() {
 
     // Event Listeners
     loginForm.addEventListener('submit', handleLogin);
+
+    // Toggle show/hide password
+    const btnTogglePwd = document.getElementById('btn-toggle-pwd');
+    const pwdInputEl = document.getElementById('accessPassword');
+    const pwdIconEl = document.getElementById('toggle-pwd-icon');
+    if (btnTogglePwd && pwdInputEl) {
+        btnTogglePwd.addEventListener('click', () => {
+            const isPwd = pwdInputEl.type === 'password';
+            pwdInputEl.type = isPwd ? 'text' : 'password';
+            if (pwdIconEl) {
+                pwdIconEl.className = isPwd ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            }
+        });
+    }
+
+    // Clear inline login error when user edits inputs
+    ['fullName', 'classCode', 'accessPassword'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => showLoginError(''));
+        }
+    });
     
     btnSubmit.addEventListener('click', () => {
         if (!state.isReviewMode && confirm('Bạn có chắc chắn muốn nộp bài?')) {
@@ -73,13 +101,13 @@ function init() {
 
     // Tab visibility change detection (anti-cheating)
     document.addEventListener('visibilitychange', () => {
-        if (!state.isTestRunning || state.isReviewMode) return;
+        if (!state.isTestRunning || state.isReviewMode || state.isTeacher) return;
 
         if (document.hidden) {
             state.tabSwitchCount++;
             updateTabBadge();
             const timeRemaining = formatTimeRemaining(state.timeLeft);
-            sendToGoogleForm(state.studentName, `CẢNH BÁO: Rời tab làm bài lần thứ ${state.tabSwitchCount} (Thời gian còn: ${timeRemaining})`);
+            sendToGoogleForm(getReportingIdentity(), `CẢNH BÁO: Rời tab làm bài lần thứ ${state.tabSwitchCount} (Thời gian còn: ${timeRemaining})`);
             document.title = `⚠️ CẢNH BÁO: RỜI TAB LẦN ${state.tabSwitchCount}! - TOEIC TEST`;
         } else {
             document.title = 'TOEIC PLACEMENT TEST';
@@ -90,17 +118,90 @@ function init() {
     });
 }
 
+function showLoginError(msg) {
+    const errEl = document.getElementById('login-error');
+    if (!errEl) return;
+    if (!msg) {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+    } else {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+    }
+}
+
+function isTeacherLogin(name, cls) {
+    const n = String(name || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd');
+    const c = String(cls || '').trim().toUpperCase();
+    return c === 'GV' || c === 'PTMN' || n === 'ptmn' || n === 'gv' || n === 'co nguyet' || n === 'miss nguyet';
+}
+
+function getReportingIdentity() {
+    return state.studentClass ? `${state.studentName} - Lớp ${state.studentClass}` : state.studentName;
+}
+
 function handleLogin(e) {
     e.preventDefault();
-    const nameInput = document.getElementById('fullName').value.trim();
-    if (nameInput) {
-        state.studentName = nameInput;
-        displayName.textContent = state.studentName;
-        loginScreen.classList.remove('active');
-        testScreen.classList.add('active');
-        
-        // Ghi nhận giờ đăng nhập
-        sendToGoogleForm(state.studentName, 'Bắt đầu truy cập');
+    showLoginError('');
+
+    const fullNameEl = document.getElementById('fullName');
+    const classCodeEl = document.getElementById('classCode');
+    const passEl = document.getElementById('accessPassword');
+
+    const nameInput = (fullNameEl ? fullNameEl.value : '').replace(/\s+/g, ' ').trim();
+    const classInput = (classCodeEl ? classCodeEl.value : '').replace(/\s+/g, '').trim().toUpperCase();
+    const passInput = (passEl ? passEl.value : '').trim();
+
+    if (!nameInput || nameInput.length < 2) {
+        showLoginError('⚠️ Vui lòng nhập đầy đủ Họ và tên học viên.');
+        if (fullNameEl) fullNameEl.focus();
+        return;
+    }
+
+    const teacherMode = isTeacherLogin(nameInput, classInput);
+
+    if (!teacherMode) {
+        if (!classInput) {
+            showLoginError('⚠️ Vui lòng nhập Mã lớp học của bạn.');
+            if (classCodeEl) classCodeEl.focus();
+            return;
+        }
+        if (!ALLOWED_CLASSES.includes(classInput)) {
+            showLoginError(`⚠️ Mã lớp "${classInput}" không hợp lệ! Vui lòng kiểm tra và nhập đúng mã lớp được Miss Nguyệt cấp.`);
+            if (classCodeEl) classCodeEl.focus();
+            return;
+        }
+        if (!passInput) {
+            showLoginError('⚠️ Vui lòng nhập Mật khẩu truy cập.');
+            if (passEl) passEl.focus();
+            return;
+        }
+        if (passInput.toUpperCase() !== REQUIRED_PASSWORD) {
+            showLoginError('⚠️ Mật khẩu truy cập chưa chính xác! Vui lòng nhập lại.');
+            if (passEl) {
+                passEl.value = '';
+                passEl.focus();
+            }
+            return;
+        }
+    }
+
+    state.isTeacher = teacherMode;
+    state.studentName = teacherMode ? 'Cô Nguyệt (PTMN)' : nameInput;
+    state.studentClass = teacherMode ? 'GV' : classInput;
+
+    try {
+        sessionStorage.setItem('toeic_placement_name', state.studentName);
+        sessionStorage.setItem('toeic_placement_class', state.studentClass);
+    } catch (_) {}
+
+    displayName.textContent = `${state.studentName} (${state.studentClass})`;
+    loginScreen.classList.remove('active');
+    testScreen.classList.add('active');
+
+    // Ghi nhận giờ đăng nhập (bỏ qua tài khoản giáo viên)
+    if (!state.isTeacher) {
+        sendToGoogleForm(getReportingIdentity(), 'Bắt đầu truy cập');
     }
 }
 
@@ -276,7 +377,9 @@ function submitTest() {
     // Ghi nhận giờ thoát và nộp bài kèm số lần rời tab
     const scoreStr = `L: ${results.listeningScore}, R: ${results.readingScore}, T: ${results.totalScore}`;
     const tabStr = state.tabSwitchCount > 0 ? ` - Rời tab: ${state.tabSwitchCount} lần` : ` - Rời tab: 0 lần`;
-    sendToGoogleForm(state.studentName, `Nộp bài thi (${state.testMode}) - Điểm: ${scoreStr}${tabStr}`);
+    if (!state.isTeacher) {
+        sendToGoogleForm(getReportingIdentity(), `Nộp bài thi (${state.testMode}) - Điểm: ${scoreStr}${tabStr}`);
+    }
     
     showResults(results);
 }
@@ -337,7 +440,9 @@ function convertReadingScore(correct) {
 }
 
 function showResults(results) {
-    document.getElementById('res-student-name').textContent = state.studentName;
+    document.getElementById('res-student-name').textContent = state.studentClass
+        ? `${state.studentName} (${state.studentClass})`
+        : state.studentName;
     
     const lBox = document.getElementById('res-l-correct').parentElement.parentElement;
     const rBox = document.getElementById('res-r-correct').parentElement.parentElement;
