@@ -7,7 +7,7 @@
     <!-- Change font to Roboto Serif Light -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261209_catpaw_v4">
+    <link rel="stylesheet" href="css/style.css?v=20261209_sidebar_v1">
     <link rel="stylesheet" href="flower_garden.css">
 </head>
 <body>
@@ -76,174 +76,350 @@
 
     <!-- Test Screen -->
     <div id="test-screen" class="screen">
-        <header class="test-header glass-panel">
-            <div class="header-left">
-                <div class="student-info">
-                    <span class="label">Thí sinh:</span>
-                    <span id="display-name" class="value"></span>
-                </div>
-                <div id="active-test-badge" class="test-badge" style="display: none;">
-                    📝 <span id="active-test-name">PLACEMENT TEST 01</span>
-                </div>
-                <div id="tab-warning-badge" class="tab-badge" style="display: none;">
-                    ⚠️ Rời tab: <span id="tab-badge-count">0</span>
-                </div>
-            </div>
-            <div class="header-center" id="header-timer" style="display: none;">
-                <div class="timer" id="timer">02:00:00</div>
-            </div>
-            <div class="header-right">
-                <button type="button" id="theme-toggle-btn" class="btn-theme-toggle" title="Bật Đèn / Tắt Đèn">
-                    <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
-                    <span id="theme-toggle-label">Tắt Đèn</span>
-                </button>
-                <div id="header-submit" class="header-submit-wrap" style="display: none;">
-                    <button id="btn-submit-test" class="btn btn-danger">Nộp Bài</button>
-                    <div id="review-header-actions" class="review-header-actions" style="display: none;">
-                        <button id="btn-show-results-again" class="btn btn-primary btn-sm">📊 Xem Điểm</button>
-                        <button id="btn-review-home" class="btn btn-secondary btn-sm">🏠 Trang Chủ</button>
-                    </div>
-                </div>
-            </div>
-        </header>
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleAppSidebar(false)"></div>
 
-        
-        <div class="test-container">
-            <!-- Left Content Area (PDF Viewer) -->
-            <main class="main-content glass-panel split-left">
-                <!-- Home Section -->
-                <div id="home-section" class="content-section active">
-                    <div class="home-content">
-                        <h2 class="home-hero-title">🐾 Hướng Dẫn Thi Thử TOEIC</h2>
-                        <div class="instructions-card cat-frame-card">
-                            <h3 class="instructions-heading">✨ Cấu trúc bài thi TOEIC</h3>
-                            <p class="instructions-intro">Bài thi TOEIC Placement Test mô phỏng kì thi thực tế, gồm 2 kỹ năng chính với tổng cộng 200 câu hỏi, thời gian làm bài 120 phút.</p>
-                            <div class="test-rule-notice">
-                                <strong>⚠️ Lưu ý quy chế thi:</strong> Hệ thống tự động phát hiện và ghi nhận số lần chuyển tab hoặc thu nhỏ trình duyệt khi đang làm bài. Vui lòng tập trung làm bài liên tục cho đến khi hoàn thành.
-                            </div>
-                            
-                            <div class="skill-detail skill-listening cat-frame-mini">
-                                <h4>🎧 1. LISTENING TEST (Nghe hiểu) - 100 câu / 45 phút</h4>
-                                <ul>
-                                    <li><strong>Part 1: Photographs (Mô tả tranh) - 6 câu:</strong> Bạn sẽ xem 6 bức tranh. Mỗi tranh sẽ có 4 câu miêu tả bằng tiếng Anh được đọc lên. Nhiệm vụ của bạn là lắng nghe và chọn 1 câu miêu tả chính xác nhất về bức tranh đó.</li>
-                                    <li><strong>Part 2: Question-Response (Hỏi &amp; Đáp) - 25 câu:</strong> Khá thử thách vì bạn không có sẵn chữ để đọc. Bạn sẽ nghe 1 câu hỏi, tiếp theo là 3 câu trả lời (A, B, C). Bạn cần chọn câu phản hồi hợp lý nhất.</li>
-                                    <li><strong>Part 3: Conversations (Đoạn hội thoại) - 39 câu:</strong> Bạn sẽ nghe các đoạn nói chuyện ngắn qua lại giữa 2-3 người. Sau mỗi đoạn, sẽ có 3 câu hỏi (kèm 4 đáp án A, B, C, D) để kiểm tra xem bạn nắm bắt được thông tin gì.</li>
-                                    <li><strong>Part 4: Talks (Bài nói ngắn) - 30 câu:</strong> Tương tự Part 3 nhưng chỉ có 1 người duy nhất độc thoại (thường là đọc bản tin, thông báo sự kiện, quảng cáo...). Mỗi bài nói cũng đi kèm 3 câu hỏi trắc nghiệm.</li>
-                                </ul>
-                            </div>
-
-                            <div class="skill-detail skill-reading cat-frame-mini">
-                                <h4>📖 2. READING TEST (Đọc hiểu) - 100 câu / 75 phút</h4>
-                                <ul>
-                                    <li><strong>Part 5: Incomplete Sentences (Hoàn thành câu) - 30 câu:</strong> Mỗi câu hỏi sẽ bị khuyết 1 từ/cụm từ. Dựa vào kiến thức Ngữ pháp hoặc Từ vựng, bạn chọn 1 đáp án (A, B, C, D) điền vào chỗ trống sao cho câu đúng nghĩa nhất.</li>
-                                    <li><strong>Part 6: Text Completion (Điền đoạn văn) - 16 câu:</strong> Giống Part 5 nhưng các chỗ trống nằm trong một văn bản dài như bức thư hay email. Ngoài điền từ, sẽ có những câu yêu cầu bạn điền nguyên cả một câu dài sao cho mạch lạc.</li>
-                                    <li><strong>Part 7: Reading Comprehension (Đọc hiểu) - 54 câu:</strong> Phần tốn nhiều thời gian nhất. Bạn sẽ phải đọc hiểu các tài liệu thực tế (báo chí, quảng cáo, chuỗi email trao đổi...). Sẽ có đoạn đơn (chỉ đọc 1 văn bản) và đoạn kép/ba (phải đọc kết hợp 2-3 văn bản cùng lúc) để tìm ra câu trả lời đúng.</li>
-                                </ul>
-                            </div>
+        <div class="app-shell">
+            <!-- Left Navigation Sidebar -->
+            <aside id="app-sidebar" class="app-sidebar">
+                <div class="app-sidebar-brand">
+                    <a href="https://www.facebook.com/MsNguyetTOEIC" target="_blank" class="sidebar-brand-link" title="Ghé thăm Facebook: English with Miss Nguyet">
+                        <div class="sidebar-avatar-box">
+                            <img src="miss_nguyet.jpg" alt="English with Miss Nguyet" class="sidebar-avatar-img">
+                            <span class="sidebar-verified-dot" title="Giáo viên xác thực"><i class="fa-solid fa-check"></i></span>
                         </div>
-                        
-                        <div class="test-selector-box cat-frame-card">
-                            <div class="test-selector-header">🐾 Chọn Đề Thi (ETS 2026)</div>
-                            <div class="test-selector-grid">
-                                <button type="button" class="test-select-card active" id="select-test-test01" onclick="selectTest('test01')">
-                                    <div class="test-card-top">
-                                        <span class="test-card-title">PLACEMENT TEST 01</span>
-                                        <span class="test-card-check">✓ Đang chọn</span>
-                                    </div>
-                                    <div class="test-card-meta">ETS 2026 - Test 01 • 200 câu • 120 phút</div>
-                                </button>
-                                <button type="button" class="test-select-card" id="select-test-test02" onclick="selectTest('test02')">
-                                    <div class="test-card-top">
-                                        <span class="test-card-title">PLACEMENT TEST 02 <span class="test-card-new">MỚI</span></span>
-                                        <span class="test-card-check">✓ Đang chọn</span>
-                                    </div>
-                                    <div class="test-card-meta">ETS 2026 - Test 02 • 200 câu • 120 phút</div>
-                                </button>
-                            </div>
+                        <div class="sidebar-brand-info">
+                            <div class="sidebar-brand-name">MISS NGUYET</div>
+                            <div class="sidebar-brand-badge">TOEIC PLACEMENT</div>
                         </div>
-
-                        <div class="test-modes">
-                            <button class="btn btn-mode-listening" onclick="startTest('listening')">🎧 Thi LISTENING (45p)</button>
-                            <button class="btn btn-mode-reading" onclick="startTest('reading')">📖 Thi READING (75p)</button>
-                            <button class="btn btn-mode-full" onclick="startTest('full')">🏆 Thi FULL TEST (120p)</button>
-                        </div>
-                    </div>
+                    </a>
+                    <button type="button" class="sidebar-close-btn" onclick="toggleAppSidebar(false)" title="Thu gọn menu">✕</button>
                 </div>
 
-                <!-- PDF Viewer Section -->
-                <div id="pdf-section" class="content-section" >
-                    <div class="test-tabs">
-                        <button class="tab-btn active" id="tab-listening" onclick="switchSection('listening')">LISTENING TEST</button>
-                        <button class="tab-btn" id="tab-reading" onclick="switchSection('reading')">READING TEST</button>
-                    </div>
-                    <div id="pdf-viewer-container" style="flex: 1; width: 100%; min-height: 0;">
-                        <object id="pdf-object" data="data/pdf/listening_test_01.pdf#toolbar=0&navpanes=0&scrollbar=1" type="application/pdf" width="100%" height="100%">
-                            <p>Trình duyệt của bạn không hỗ trợ xem PDF trực tiếp. <a href="data/pdf/listening_test_01.pdf">Tải xuống PDF</a>.</p>
-                        </object>
-                    </div>
+                <nav class="app-sidebar-nav" aria-label="Điều hướng chính">
+                    <div class="sidebar-nav-section-label">🐾 TỔNG QUAN</div>
+                    <button type="button" class="sidebar-nav-item active" id="nav-home" onclick="navigateSidebar('home')">
+                        <span class="nav-item-icon"><i class="fa-solid fa-house"></i></span>
+                        <span class="nav-item-text">
+                            <span class="nav-item-title">TRANG CHỦ</span>
+                            <span class="nav-item-sub">Hướng dẫn &amp; Quy đổi điểm</span>
+                        </span>
+                    </button>
 
-                    <!-- Detailed Explanation & Transcript Panel (Review Mode) -->
-                    <div id="review-detail-panel" class="review-detail-panel hidden">
-                        <div class="review-panel-header">
-                            <div class="review-panel-title-group">
-                                <span id="rev-q-badge" class="rev-q-badge">Câu 1</span>
-                                <span id="rev-part-badge" class="rev-part-badge">Part 1</span>
-                                <span id="rev-status-badge" class="rev-status-badge"></span>
-                                <span id="rev-ans-summary" class="rev-ans-summary"></span>
-                            </div>
-                            <div class="review-panel-controls">
-                                <button type="button" id="btn-rev-prev" class="rev-ctrl-btn" title="Câu trước">◀ Trước</button>
-                                <button type="button" id="btn-rev-next" class="rev-ctrl-btn" title="Câu tiếp theo">Sau ▶</button>
-                                <button type="button" id="btn-rev-expand" class="rev-ctrl-btn" title="Mở rộng / Thu gọn">⤢ Mở rộng</button>
-                                <button type="button" id="btn-rev-close" class="rev-ctrl-btn rev-ctrl-close" title="Ẩn bảng giải thích">✕</button>
-                            </div>
-                        </div>
-                        <div id="review-panel-body" class="review-panel-body">
-                            <!-- Rendered dynamically in review mode -->
-                        </div>
-                    </div>
-                </div>
-            </main>
+                    <div class="sidebar-nav-section-label">📚 BỘ ĐỀ ETS 2026</div>
+                    <button type="button" class="sidebar-nav-item" id="nav-test01" onclick="navigateSidebar('test01')">
+                        <span class="nav-item-icon"><i class="fa-solid fa-file-lines"></i></span>
+                        <span class="nav-item-text">
+                            <span class="nav-item-title">TEST 01</span>
+                            <span class="nav-item-sub">ETS 2026 • 200 câu • 120p</span>
+                        </span>
+                    </button>
 
-            <!-- Right Answer Sheet Sidebar (Bubble Sheet) -->
-            <aside class="right-sidebar glass-panel split-right">
-                <div class="sidebar-header">
-                    <h3>Phiếu Trả Lời</h3>
-                </div>
-                
-                <div id="audio-container" class="audio-panel">
-                    <div class="audio-notice" style="color: #ef4444; font-weight: bold; font-size: 13px; text-align: center; margin-bottom: 8px;">
-                        BẤM VÀO ĐỂ NGHE. LƯU Ý CHỈ NGHE 1 LẦN DUY NHẤT.
-                    </div>
-                    <div class="audio-controls" style="text-align: center; margin-bottom: 15px;">
-                        <button id="btn-play-audio" class="btn btn-primary" style="width: 100%; border-radius: 20px; font-weight: bold; background-color: #3b82f6;">▶ BẤM ĐỂ NGHE AUDIO</button>
-                        <audio id="main-audio" controlsList="nodownload">
-                            <source src="media/LISTENING TEST 01.mp3" type="audio/mpeg">
-                            <source src="Audio/Final%20Thay%20Dinh%20Van%20LISTENING%20ETS%202026%20.mp3" type="audio/mpeg">
-                        </audio>
-                        <div id="audio-overlay" class="audio-overlay hidden">
-                            <p>Audio đã kết thúc.</p>
-                        </div>
-                    </div>
-                </div>
+                    <button type="button" class="sidebar-nav-item" id="nav-test02" onclick="navigateSidebar('test02')">
+                        <span class="nav-item-icon"><i class="fa-solid fa-file-circle-check"></i></span>
+                        <span class="nav-item-text">
+                            <span class="nav-item-title">TEST 02 <span class="nav-new-pill">MỚI</span></span>
+                            <span class="nav-item-sub">Có giải chi tiết &amp; Transcript</span>
+                        </span>
+                    </button>
+                </nav>
 
-                <div id="review-filter-bar" class="review-filter-bar hidden">
-                    <div class="review-hint">📖 Bấm vào từng câu để xem Giải thích &amp; Transcript</div>
-                    <div class="review-filter-pills">
-                        <button type="button" class="rev-filter-btn active" data-filter="all" onclick="setReviewFilter('all')">Tất cả</button>
-                        <button type="button" class="rev-filter-btn" data-filter="wrong" onclick="setReviewFilter('wrong')">❌ Sai</button>
-                        <button type="button" class="rev-filter-btn" data-filter="skipped" onclick="setReviewFilter('skipped')">⬜ Bỏ trống</button>
+                <div class="app-sidebar-footer">
+                    <div class="sidebar-cat-tip">
+                        🐾 <strong>Mẹo thi TOEIC:</strong> Câu sai không bị trừ điểm — hãy tô kín toàn bộ 200 câu trước khi nộp bài nhé!
                     </div>
-                </div>
-
-                <div class="bubble-sheet-container" id="bubble-sheet">
-                    <!-- Bubbles injected here -->
                 </div>
             </aside>
+
+            <!-- Right Main Column -->
+            <div class="app-main-col">
+                <header class="test-header glass-panel">
+                    <div class="header-left">
+                        <button type="button" id="btn-toggle-sidebar" class="btn-sidebar-toggle" onclick="toggleAppSidebar()" title="Đóng / Mở thanh menu bên trái">
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+                        <div class="student-info">
+                            <span class="label">Thí sinh:</span>
+                            <span id="display-name" class="value"></span>
+                        </div>
+                        <div id="active-test-badge" class="test-badge" style="display: none;">
+                            📝 <span id="active-test-name">PLACEMENT TEST 01</span>
+                        </div>
+                        <div id="tab-warning-badge" class="tab-badge" style="display: none;">
+                            ⚠️ Rời tab: <span id="tab-badge-count">0</span>
+                        </div>
+                    </div>
+                    <div class="header-center" id="header-timer" style="display: none;">
+                        <div class="timer" id="timer">02:00:00</div>
+                    </div>
+                    <div class="header-right">
+                        <button type="button" id="theme-toggle-btn" class="btn-theme-toggle" title="Bật Đèn / Tắt Đèn">
+                            <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
+                            <span id="theme-toggle-label">Tắt Đèn</span>
+                        </button>
+                        <div id="header-submit" class="header-submit-wrap" style="display: none;">
+                            <button id="btn-submit-test" class="btn btn-danger">Nộp Bài</button>
+                            <div id="review-header-actions" class="review-header-actions" style="display: none;">
+                                <button id="btn-show-results-again" class="btn btn-primary btn-sm">📊 Xem Điểm</button>
+                                <button id="btn-review-home" class="btn btn-secondary btn-sm">🏠 Trang Chủ</button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="test-container">
+                    <!-- Left Content Area (Home / Test Lobby / PDF Viewer) -->
+                    <main class="main-content glass-panel split-left">
+                        <!-- 1. TRANG CHỦ: Hướng dẫn thi & Cách quy đổi điểm TOEIC -->
+                        <div id="home-section" class="content-section active">
+                            <div class="home-content">
+                                <h2 class="home-hero-title">🐾 Hướng Dẫn Thi Thử &amp; Quy Đổi Điểm TOEIC</h2>
+                                <div class="instructions-card cat-frame-card">
+                                    <h3 class="instructions-heading">✨ Cấu trúc bài thi TOEIC chuẩn quốc tế</h3>
+                                    <p class="instructions-intro">Bài thi TOEIC Placement Test mô phỏng kỳ thi thực tế của ETS, gồm 2 kỹ năng chính với tổng cộng <strong>200 câu hỏi</strong>, tổng thời gian làm bài <strong>120 phút</strong>.</p>
+                                    <div class="test-rule-notice">
+                                        <strong>⚠️ Lưu ý quy chế thi:</strong> Hệ thống tự động phát hiện và ghi nhận số lần chuyển tab hoặc thu nhỏ trình duyệt khi đang làm bài. Audio Listening chỉ phát <strong>1 lần duy nhất</strong> trong lúc thi (sẽ mở khóa tua lại ở chế độ Xem Lại Bài Thi).
+                                    </div>
+                                    
+                                    <div class="skill-detail skill-listening cat-frame-mini">
+                                        <h4>🎧 1. LISTENING TEST (Nghe hiểu) - 100 câu / 45 phút</h4>
+                                        <ul>
+                                            <li><strong>Part 1: Photographs (Mô tả tranh) - 6 câu:</strong> Bạn sẽ xem 6 bức tranh. Mỗi tranh có 4 câu miêu tả bằng tiếng Anh được đọc lên. Chọn 1 câu miêu tả chính xác nhất về bức tranh.</li>
+                                            <li><strong>Part 2: Question-Response (Hỏi &amp; Đáp) - 25 câu:</strong> Không có sẵn chữ để đọc. Bạn nghe 1 câu hỏi/câu nói, tiếp theo là 3 câu trả lời (A, B, C) và chọn câu phản hồi hợp lý nhất.</li>
+                                            <li><strong>Part 3: Conversations (Đoạn hội thoại) - 39 câu:</strong> Nghe 13 đoạn hội thoại giữa 2–3 người. Mỗi đoạn đi kèm 3 câu hỏi trắc nghiệm (A, B, C, D), trong đó 3 đoạn cuối có kết hợp hình ảnh/biểu đồ.</li>
+                                            <li><strong>Part 4: Talks (Bài nói ngắn) - 30 câu:</strong> Nghe 10 bài độc thoại (thông báo, tin nhắn thoại, quảng cáo, bản tin...). Mỗi bài đi kèm 3 câu hỏi trắc nghiệm (A, B, C, D).</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="skill-detail skill-reading cat-frame-mini">
+                                        <h4>📖 2. READING TEST (Đọc hiểu) - 100 câu / 75 phút</h4>
+                                        <ul>
+                                            <li><strong>Part 5: Incomplete Sentences (Hoàn thành câu) - 30 câu:</strong> Chọn 1 đáp án (A, B, C, D) phù hợp nhất về Ngữ pháp hoặc Từ vựng để điền vào chỗ trống.</li>
+                                            <li><strong>Part 6: Text Completion (Điền đoạn văn) - 16 câu:</strong> Gồm 4 đoạn văn (email, thư, thông báo...). Mỗi đoạn có 4 chỗ trống gồm điền từ/cụm từ và điền nguyên câu phù hợp mạch văn.</li>
+                                            <li><strong>Part 7: Reading Comprehension (Đọc hiểu) - 54 câu:</strong> Đọc hiểu tài liệu thực tế gồm đoạn đơn (29 câu) và đoạn kép/ba kết hợp 2–3 văn bản (25 câu).</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Cách Quy Đổi Điểm TOEIC -->
+                                <div class="scoring-card cat-frame-card">
+                                    <h3 class="instructions-heading">📊 Cách Tính &amp; Bảng Quy Đổi Điểm TOEIC (10 – 990)</h3>
+                                    <div class="scoring-rules-grid">
+                                        <div class="scoring-rule-pill">
+                                            <span class="rule-pill-icon">🎯</span>
+                                            <div>
+                                                <strong>Thang điểm 10 – 990:</strong> Tổng điểm = <strong>Listening (5–495)</strong> + <strong>Reading (5–495)</strong>, làm tròn theo bội số của 5.
+                                            </div>
+                                        </div>
+                                        <div class="scoring-rule-pill">
+                                            <span class="rule-pill-icon">✅</span>
+                                            <div>
+                                                <strong>Không trừ điểm câu sai:</strong> Trả lời sai không bị trừ điểm, hãy hoàn thành đủ 200 câu để tối ưu điểm số.
+                                            </div>
+                                        </div>
+                                        <div class="scoring-rule-pill">
+                                            <span class="rule-pill-icon">⚡</span>
+                                            <div>
+                                                <strong>Mốc điểm tối đa 495:</strong> Listening đạt 495 từ <strong>93/100 câu đúng</strong>; Reading đạt 495 từ <strong>97/100 câu đúng</strong>.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="score-table-wrap">
+                                        <table class="toeic-score-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Số câu đúng</th>
+                                                    <th>Điểm Listening</th>
+                                                    <th>Điểm Reading</th>
+                                                    <th>Số câu đúng</th>
+                                                    <th>Điểm Listening</th>
+                                                    <th>Điểm Reading</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>0 – 6 câu</td><td><strong>5</strong></td><td><strong>5</strong></td><td>55 câu</td><td><strong>270</strong></td><td><strong>270</strong></td></tr>
+                                                <tr><td>10 câu</td><td><strong>45</strong></td><td><strong>45</strong></td><td>60 câu</td><td><strong>295</strong></td><td><strong>295</strong></td></tr>
+                                                <tr><td>15 câu</td><td><strong>70</strong></td><td><strong>70</strong></td><td>65 câu</td><td><strong>320</strong></td><td><strong>320</strong></td></tr>
+                                                <tr><td>20 câu</td><td><strong>95</strong></td><td><strong>95</strong></td><td>70 câu</td><td><strong>345</strong></td><td><strong>345</strong></td></tr>
+                                                <tr><td>25 câu</td><td><strong>120</strong></td><td><strong>120</strong></td><td>75 câu</td><td><strong>370</strong></td><td><strong>370</strong></td></tr>
+                                                <tr><td>30 câu</td><td><strong>145</strong></td><td><strong>145</strong></td><td>80 câu</td><td><strong>395</strong></td><td><strong>395</strong></td></tr>
+                                                <tr><td>35 câu</td><td><strong>170</strong></td><td><strong>170</strong></td><td>85 câu</td><td><strong>420</strong></td><td><strong>420</strong></td></tr>
+                                                <tr><td>40 câu</td><td><strong>195</strong></td><td><strong>195</strong></td><td>90 câu</td><td><strong>445</strong></td><td><strong>445</strong></td></tr>
+                                                <tr><td>45 câu</td><td><strong>220</strong></td><td><strong>220</strong></td><td>93 – 96 câu</td><td><strong class="score-max">495 (Max)</strong></td><td><strong>460 – 475</strong></td></tr>
+                                                <tr><td>50 câu</td><td><strong>245</strong></td><td><strong>245</strong></td><td>97 – 100 câu</td><td><strong class="score-max">495 (Max)</strong></td><td><strong class="score-max">495 (Max)</strong></td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="cefr-levels-title">🏆 Thang đánh giá năng lực theo tổng điểm TOEIC</div>
+                                    <div class="cefr-grid">
+                                        <div class="cefr-card cefr-a1">
+                                            <div class="cefr-score">10 – 250</div>
+                                            <div class="cefr-name">Nền tảng (A1)</div>
+                                            <div class="cefr-desc">Mất gốc / mới bắt đầu, cần xây lại từ vựng &amp; ngữ pháp cơ bản.</div>
+                                        </div>
+                                        <div class="cefr-card cefr-a2">
+                                            <div class="cefr-score">255 – 400</div>
+                                            <div class="cefr-name">Sơ cấp (A2)</div>
+                                            <div class="cefr-desc">Hiểu câu ngắn quen thuộc, cần luyện nghe Part 1–2 &amp; ngữ pháp Part 5.</div>
+                                        </div>
+                                        <div class="cefr-card cefr-b1">
+                                            <div class="cefr-score">405 – 600</div>
+                                            <div class="cefr-name">Trung cấp (B1)</div>
+                                            <div class="cefr-desc">Đủ chuẩn đầu ra nhiều trường ĐH, giao tiếp công việc cơ bản.</div>
+                                        </div>
+                                        <div class="cefr-card cefr-b1p">
+                                            <div class="cefr-score">605 – 780</div>
+                                            <div class="cefr-name">Khá (B1+ / B2-)</div>
+                                            <div class="cefr-desc">Nắm tốt hội thoại &amp; tài liệu văn phòng, lợi thế khi xin việc.</div>
+                                        </div>
+                                        <div class="cefr-card cefr-b2">
+                                            <div class="cefr-score">785 – 900</div>
+                                            <div class="cefr-name">Giỏi (B2)</div>
+                                            <div class="cefr-desc">Sử dụng tiếng Anh thành thạo trong môi trường quốc tế.</div>
+                                        </div>
+                                        <div class="cefr-card cefr-c1">
+                                            <div class="cefr-score">905 – 990</div>
+                                            <div class="cefr-name">Xuất sắc (C1)</div>
+                                            <div class="cefr-desc">Làm chủ hoàn toàn tốc độ nghe – đọc học thuật &amp; thương mại.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Start Shortcut Cards -->
+                                <div class="home-quick-tests">
+                                    <button type="button" class="quick-test-cta cta-t1" onclick="navigateSidebar('test01')">
+                                        <span>📝 Chuyển sang <strong>TEST 01</strong></span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                    <button type="button" class="quick-test-cta cta-t2" onclick="navigateSidebar('test02')">
+                                        <span>✨ Chuyển sang <strong>TEST 02</strong> (Có giải chi tiết)</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. TRANG VÀO THI (TEST 01 / TEST 02) -->
+                        <div id="test-lobby-section" class="content-section">
+                            <div class="home-content lobby-content">
+                                <h2 class="home-hero-title" id="lobby-title">🐾 PLACEMENT TEST 01</h2>
+
+                                <div class="test-lobby-card cat-frame-card">
+                                    <div class="lobby-header-row">
+                                        <div>
+                                            <div class="lobby-subtitle" id="lobby-subtitle">ETS 2026 - TEST 01</div>
+                                            <p class="lobby-desc" id="lobby-desc">Đề thi thử chuẩn cấu trúc ETS 2026 gồm 100 câu Listening (45 phút) và 100 câu Reading (75 phút).</p>
+                                        </div>
+                                        <span class="lobby-feature-badge" id="lobby-feature-badge" style="display: none;">✨ Giải chi tiết 200 câu &amp; Transcript</span>
+                                    </div>
+
+                                    <div class="lobby-stats-grid">
+                                        <div class="lobby-stat-box stat-lc">
+                                            <div class="stat-icon">🎧</div>
+                                            <div class="stat-label">Listening</div>
+                                            <div class="stat-val">100 câu • 45 phút</div>
+                                        </div>
+                                        <div class="lobby-stat-box stat-rc">
+                                            <div class="stat-icon">📖</div>
+                                            <div class="stat-label">Reading</div>
+                                            <div class="stat-val">100 câu • 75 phút</div>
+                                        </div>
+                                        <div class="lobby-stat-box stat-full">
+                                            <div class="stat-icon">🏆</div>
+                                            <div class="stat-label">Full Test</div>
+                                            <div class="stat-val">200 câu • 120 phút</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="test-rule-notice" style="margin-bottom: 18px !important;">
+                                        <strong>🐾 Lưu ý trước khi bấm bắt đầu:</strong> Chuẩn bị tai nghe ổn định trước khi thi Listening. Hệ thống sẽ ghi nhận số lần chuyển tab trong suốt quá trình làm bài.
+                                    </div>
+
+                                    <div class="lobby-mode-label">Chọn chế độ làm bài:</div>
+                                    <div class="test-modes">
+                                        <button class="btn btn-mode-listening" onclick="startTest('listening')">🎧 Thi LISTENING (45p)</button>
+                                        <button class="btn btn-mode-reading" onclick="startTest('reading')">📖 Thi READING (75p)</button>
+                                        <button class="btn btn-mode-full" onclick="startTest('full')">🏆 Thi FULL TEST (120p)</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. PDF Viewer Section -->
+                        <div id="pdf-section" class="content-section">
+                            <div class="test-tabs">
+                                <button class="tab-btn active" id="tab-listening" onclick="switchSection('listening')">LISTENING TEST</button>
+                                <button class="tab-btn" id="tab-reading" onclick="switchSection('reading')">READING TEST</button>
+                            </div>
+                            <div id="pdf-viewer-container" style="flex: 1; width: 100%; min-height: 0;">
+                                <object id="pdf-object" data="data/pdf/listening_test_01.pdf#toolbar=0&navpanes=0&scrollbar=1" type="application/pdf" width="100%" height="100%">
+                                    <p>Trình duyệt của bạn không hỗ trợ xem PDF trực tiếp. <a href="data/pdf/listening_test_01.pdf">Tải xuống PDF</a>.</p>
+                                </object>
+                            </div>
+
+                            <!-- Detailed Explanation & Transcript Panel (Review Mode) -->
+                            <div id="review-detail-panel" class="review-detail-panel hidden">
+                                <div class="review-panel-header">
+                                    <div class="review-panel-title-group">
+                                        <span id="rev-q-badge" class="rev-q-badge">Câu 1</span>
+                                        <span id="rev-part-badge" class="rev-part-badge">Part 1</span>
+                                        <span id="rev-status-badge" class="rev-status-badge"></span>
+                                        <span id="rev-ans-summary" class="rev-ans-summary"></span>
+                                    </div>
+                                    <div class="review-panel-controls">
+                                        <button type="button" id="btn-rev-prev" class="rev-ctrl-btn" title="Câu trước">◀ Trước</button>
+                                        <button type="button" id="btn-rev-next" class="rev-ctrl-btn" title="Câu tiếp theo">Sau ▶</button>
+                                        <button type="button" id="btn-rev-expand" class="rev-ctrl-btn" title="Mở rộng / Thu gọn">⤢ Mở rộng</button>
+                                        <button type="button" id="btn-rev-close" class="rev-ctrl-btn rev-ctrl-close" title="Ẩn bảng giải thích">✕</button>
+                                    </div>
+                                </div>
+                                <div id="review-panel-body" class="review-panel-body">
+                                    <!-- Rendered dynamically in review mode -->
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    <!-- Right Answer Sheet Sidebar (Bubble Sheet) -->
+                    <aside class="right-sidebar glass-panel split-right">
+                        <div class="sidebar-header">
+                            <h3>Phiếu Trả Lời</h3>
+                        </div>
+                        
+                        <div id="audio-container" class="audio-panel">
+                            <div class="audio-notice" style="color: #ef4444; font-weight: bold; font-size: 13px; text-align: center; margin-bottom: 8px;">
+                                BẤM VÀO ĐỂ NGHE. LƯU Ý CHỈ NGHE 1 LẦN DUY NHẤT.
+                            </div>
+                            <div class="audio-controls" style="text-align: center; margin-bottom: 15px;">
+                                <button id="btn-play-audio" class="btn btn-primary" style="width: 100%; border-radius: 20px; font-weight: bold; background-color: #3b82f6;">▶ BẤM ĐỂ NGHE AUDIO</button>
+                                <audio id="main-audio" controlsList="nodownload">
+                                    <source src="media/LISTENING TEST 01.mp3" type="audio/mpeg">
+                                    <source src="Audio/Final%20Thay%20Dinh%20Van%20LISTENING%20ETS%202026%20.mp3" type="audio/mpeg">
+                                </audio>
+                                <div id="audio-overlay" class="audio-overlay hidden">
+                                    <p>Audio đã kết thúc.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="review-filter-bar" class="review-filter-bar hidden">
+                            <div class="review-hint">📖 Bấm vào từng câu để xem Giải thích &amp; Transcript</div>
+                            <div class="review-filter-pills">
+                                <button type="button" class="rev-filter-btn active" data-filter="all" onclick="setReviewFilter('all')">Tất cả</button>
+                                <button type="button" class="rev-filter-btn" data-filter="wrong" onclick="setReviewFilter('wrong')">❌ Sai</button>
+                                <button type="button" class="rev-filter-btn" data-filter="skipped" onclick="setReviewFilter('skipped')">⬜ Bỏ trống</button>
+                            </div>
+                        </div>
+
+                        <div class="bubble-sheet-container" id="bubble-sheet">
+                            <!-- Bubbles injected here -->
+                        </div>
+                    </aside>
+                </div>
+            </div>
         </div>
-
-    
-
     </div>
     <!-- Result Modal -->
     <div id="result-modal" class="modal">
@@ -300,7 +476,7 @@
 
     <script src="data/test01.js?v=20261209_v4"></script>
     <script src="data/test02.js?v=20261209_v2"></script>
-    <script src="js/app.js?v=20261209_catpaw_v4"></script>
+    <script src="js/app.js?v=20261209_sidebar_v1"></script>
     
     <!-- Signature -->
     <a href="https://www.facebook.com/MsNguyetTOEIC" target="_blank" class="brand-signature">

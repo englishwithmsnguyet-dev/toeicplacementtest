@@ -9,6 +9,8 @@ const TEST_CONFIGS = {
         id: 'test01',
         shortName: 'PLACEMENT TEST 01',
         title: 'ETS 2026 - TEST 01',
+        description: 'Đề thi chuẩn bộ ETS 2026 mới nhất gồm 100 câu Listening (45 phút) và 100 câu Reading (75 phút), chấm điểm tự động ngay sau khi nộp bài.',
+        hasDetailedReview: false,
         listeningPdf: 'data/pdf/listening_test_01.pdf?v=20261209_v4',
         readingPdf: 'data/pdf/reading_test_01.pdf?v=20261209_v4',
         audioSrc: 'media/LISTENING TEST 01.mp3',
@@ -18,6 +20,8 @@ const TEST_CONFIGS = {
         id: 'test02',
         shortName: 'PLACEMENT TEST 02',
         title: 'ETS 2026 - TEST 02',
+        description: 'Đề thi chuẩn bộ ETS 2026 (Test 02) kèm đầy đủ 4 đoạn Directions gốc, Transcript Listening song ngữ Anh–Việt chuẩn 100% và Giải thích đáp án chi tiết 200 câu.',
+        hasDetailedReview: true,
         listeningPdf: 'data/pdf/listening_test_02.pdf',
         readingPdf: 'data/pdf/reading_test_02.pdf',
         audioSrc: 'media/LISTENING TEST 02.mp3?v=20261209_v3',
@@ -293,6 +297,138 @@ function handleLogin(e) {
 }
 
 
+// Sidebar Navigation & Lobby Management
+window.toggleAppSidebar = function(forceOpen) {
+    const shell = document.querySelector('.app-shell');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const isMobile = window.innerWidth <= 960;
+    if (!shell) return;
+
+    if (isMobile) {
+        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !shell.classList.contains('sidebar-mobile-open');
+        shell.classList.toggle('sidebar-mobile-open', shouldOpen);
+        if (backdrop) backdrop.classList.toggle('active', shouldOpen);
+    } else {
+        const shouldCollapse = typeof forceOpen === 'boolean' ? !forceOpen : !shell.classList.contains('sidebar-collapsed');
+        shell.classList.toggle('sidebar-collapsed', shouldCollapse);
+    }
+};
+
+function setSidebarActive(navKey) {
+    document.querySelectorAll('.sidebar-nav-item').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.getElementById(`nav-${navKey}`);
+    if (activeBtn) activeBtn.classList.add('active');
+}
+
+function renderTestLobby(testId) {
+    const cfg = TEST_CONFIGS[testId] || TEST_CONFIGS.test01;
+    const titleEl = document.getElementById('lobby-title');
+    const subEl = document.getElementById('lobby-subtitle');
+    const descEl = document.getElementById('lobby-desc');
+    const badgeEl = document.getElementById('lobby-feature-badge');
+
+    if (titleEl) titleEl.textContent = `🐾 ${cfg.shortName}`;
+    if (subEl) subEl.textContent = cfg.title;
+    if (descEl) descEl.textContent = cfg.description || '';
+    if (badgeEl) badgeEl.style.display = cfg.hasDetailedReview ? 'inline-flex' : 'none';
+}
+
+function resetActiveTestSession() {
+    resultModal.classList.remove('active');
+    const warningModal = document.getElementById('tab-warning-modal');
+    if (warningModal) warningModal.classList.remove('active');
+
+    state.answers = {};
+    state.isReviewMode = false;
+    state.testMode = null;
+    state.isTestRunning = false;
+    state.tabSwitchCount = 0;
+    state.currentReviewQId = null;
+    state.reviewFilter = 'all';
+    updateTabBadge();
+    document.title = 'TOEIC PLACEMENT TEST';
+    clearInterval(state.timerInterval);
+
+    if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.controls = false;
+        audio.load();
+        const btnPlayAudio = document.getElementById('btn-play-audio');
+        if (btnPlayAudio) {
+            btnPlayAudio.style.display = 'inline-block';
+            btnPlayAudio.style.backgroundColor = '#3b82f6';
+            btnPlayAudio.innerText = '▶ BẤM ĐỂ NGHE AUDIO';
+            btnPlayAudio.style.pointerEvents = 'auto';
+        }
+        if (audioOverlay) audioOverlay.classList.add('hidden');
+    }
+    const audioNotice = document.querySelector('.audio-notice');
+    if (audioNotice) {
+        audioNotice.textContent = 'BẤM VÀO ĐỂ NGHE. LƯU Ý CHỈ NGHE 1 LẦN DUY NHẤT.';
+        audioNotice.style.color = '#ef4444';
+    }
+
+    const testBadge = document.getElementById('active-test-badge');
+    if (testBadge) testBadge.style.display = 'none';
+    const reviewHeaderActions = document.getElementById('review-header-actions');
+    if (reviewHeaderActions) reviewHeaderActions.style.display = 'none';
+    const reviewFilterBar = document.getElementById('review-filter-bar');
+    if (reviewFilterBar) reviewFilterBar.classList.add('hidden');
+    const reviewPanel = document.getElementById('review-detail-panel');
+    if (reviewPanel) {
+        reviewPanel.classList.add('hidden');
+        reviewPanel.classList.remove('expanded');
+    }
+    timerDisplay.classList.remove('warning');
+
+    document.querySelector('.split-right').style.display = 'none';
+    document.getElementById('header-timer').style.display = 'none';
+    document.getElementById('header-submit').style.display = 'none';
+    document.getElementById('pdf-section').classList.remove('active');
+
+    const pdfContainer = document.getElementById('pdf-viewer-container');
+    if (pdfContainer) pdfContainer.innerHTML = '';
+
+    btnSubmit.innerText = 'Nộp Bài';
+    btnSubmit.style.display = 'block';
+}
+
+window.navigateSidebar = function(target) {
+    // Confirm before abandoning an active timed test
+    if (state.isTestRunning && !state.isReviewMode) {
+        const ok = confirm('Bạn đang trong thời gian làm bài thi. Bạn có chắc muốn thoát bài hiện tại để chuyển mục không?');
+        if (!ok) return;
+    }
+
+    resetActiveTestSession();
+
+    const homeSec = document.getElementById('home-section');
+    const lobbySec = document.getElementById('test-lobby-section');
+
+    if (target === 'home') {
+        setSidebarActive('home');
+        if (lobbySec) lobbySec.classList.remove('active');
+        if (homeSec) homeSec.classList.add('active');
+    } else if (TEST_CONFIGS[target]) {
+        selectTest(target);
+        setSidebarActive(target);
+        renderTestLobby(target);
+        if (homeSec) homeSec.classList.remove('active');
+        if (lobbySec) lobbySec.classList.add('active');
+    }
+
+    // On mobile, close drawer after navigation; on desktop, ensure sidebar is visible
+    const shell = document.querySelector('.app-shell');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (window.innerWidth <= 960) {
+        if (shell) shell.classList.remove('sidebar-mobile-open');
+        if (backdrop) backdrop.classList.remove('active');
+    } else {
+        if (shell) shell.classList.remove('sidebar-collapsed');
+    }
+};
+
 window.selectTest = function(testId) {
     if (!TEST_CONFIGS[testId] || !window.TESTS || !window.TESTS[testId]) {
         console.error('Test not found:', testId);
@@ -375,12 +511,23 @@ window.startTest = function(mode) {
     }
     
     document.getElementById('home-section').classList.remove('active');
+    const lobbySec = document.getElementById('test-lobby-section');
+    if (lobbySec) lobbySec.classList.remove('active');
     document.getElementById('pdf-section').classList.add('active');
     document.querySelector('.split-right').style.display = 'flex'; // Hiển thị phiếu trả lời
     document.getElementById('header-timer').style.display = 'block'; // Hiển thị đồng hồ
     document.getElementById('header-submit').style.display = 'block'; // Hiển thị nút nộp bài
     btnSubmit.innerText = 'Nộp Bài';
     btnSubmit.style.display = 'block';
+
+    // Auto-collapse left sidebar during test to maximize PDF + Answer Sheet space
+    const shell = document.querySelector('.app-shell');
+    if (shell) {
+        shell.classList.add('sidebar-collapsed');
+        shell.classList.remove('sidebar-mobile-open');
+    }
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (backdrop) backdrop.classList.remove('active');
     
     // Hide tabs if not full test
     const tabs = document.querySelector('.test-tabs');
@@ -661,70 +808,15 @@ document.getElementById('btn-restart').addEventListener('click', () => location.
 document.getElementById('btn-go-home').addEventListener('click', goHome);
 
 function goHome() {
-    // 1. Hide Result Modal & Warning Modal
-    resultModal.classList.remove('active');
-    const warningModal = document.getElementById('tab-warning-modal');
-    if (warningModal) warningModal.classList.remove('active');
-    
-    // 2. Reset State
-    state.answers = {};
-    state.isReviewMode = false;
-    state.testMode = null;
-    state.isTestRunning = false;
-    state.tabSwitchCount = 0;
-    updateTabBadge();
-    document.title = 'TOEIC PLACEMENT TEST';
-    clearInterval(state.timerInterval);
-    
-    // 3. Reset Audio
-    if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.controls = false;
-        audio.load();
-        const btnPlayAudio = document.getElementById('btn-play-audio');
-        if (btnPlayAudio) {
-            btnPlayAudio.style.display = 'inline-block';
-            btnPlayAudio.style.backgroundColor = '#3b82f6';
-            btnPlayAudio.innerText = '▶ BẤM ĐỂ NGHE AUDIO';
-            btnPlayAudio.style.pointerEvents = 'auto';
-        }
-        audioOverlay.classList.add('hidden');
-    }
-    const audioNotice = document.querySelector('.audio-notice');
-    if (audioNotice) {
-        audioNotice.textContent = 'BẤM VÀO ĐỂ NGHE. LƯU Ý CHỈ NGHE 1 LẦN DUY NHẤT.';
-        audioNotice.style.color = '#ef4444';
-    }
-    
-    // 4. Reset UI visibility
-    const testBadge = document.getElementById('active-test-badge');
-    if (testBadge) testBadge.style.display = 'none';
-    const reviewHeaderActions = document.getElementById('review-header-actions');
-    if (reviewHeaderActions) reviewHeaderActions.style.display = 'none';
-    const reviewFilterBar = document.getElementById('review-filter-bar');
-    if (reviewFilterBar) reviewFilterBar.classList.add('hidden');
-    const reviewPanel = document.getElementById('review-detail-panel');
-    if (reviewPanel) {
-        reviewPanel.classList.add('hidden');
-        reviewPanel.classList.remove('expanded');
-    }
-    state.currentReviewQId = null;
-    state.reviewFilter = 'all';
-    timerDisplay.classList.remove('warning');
-    document.querySelector('.split-right').style.display = 'none';
-    document.getElementById('header-timer').style.display = 'none';
-    document.getElementById('header-submit').style.display = 'none';
-    document.getElementById('pdf-section').classList.remove('active');
+    resetActiveTestSession();
+    setSidebarActive('home');
+    const lobbySec = document.getElementById('test-lobby-section');
+    if (lobbySec) lobbySec.classList.remove('active');
     document.getElementById('home-section').classList.add('active');
-    
-    // Clear the PDF container to ensure it unloads properly
-    const pdfContainer = document.getElementById('pdf-viewer-container');
-    if (pdfContainer) pdfContainer.innerHTML = '';
-    
-    // 5. Reset Bubble Sheet text
-    btnSubmit.innerText = 'Nộp Bài';
-    btnSubmit.style.display = 'block';
+    const shell = document.querySelector('.app-shell');
+    if (shell && window.innerWidth > 960) {
+        shell.classList.remove('sidebar-collapsed');
+    }
 }
 
 // Light/Dark Theme Toggle (Bật Đèn / Tắt Đèn)
