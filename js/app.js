@@ -805,7 +805,7 @@ function reviewTest() {
         const audioNotice = document.querySelector('.audio-notice');
         if (audioNotice) {
             audioNotice.textContent = '🎧 Chế độ Xem Lại: Bạn có thể tua và nghe lại Audio thoải mái.';
-            audioNotice.style.color = '#34d399';
+            audioNotice.style.color = '#059669';
         }
     }
 
@@ -949,15 +949,15 @@ window.openQuestionReview = function(qId) {
     if (!userAns) {
         statusBadge.textContent = '⬜ Chưa trả lời';
         statusBadge.className = 'rev-status-badge skipped';
-        ansSummary.innerHTML = `Đáp án đúng: <strong style="color:#34d399;">${correctAns}</strong>`;
+        ansSummary.innerHTML = `Đáp án đúng: <strong style="color:#059669;">${correctAns}</strong>`;
     } else if (userAns === correctAns) {
         statusBadge.textContent = '✓ Chính xác';
         statusBadge.className = 'rev-status-badge correct';
-        ansSummary.innerHTML = `Bạn chọn: <strong style="color:#34d399;">${userAns}</strong>`;
+        ansSummary.innerHTML = `Bạn chọn: <strong style="color:#059669;">${userAns}</strong>`;
     } else {
         statusBadge.textContent = '✗ Chưa đúng';
         statusBadge.className = 'rev-status-badge wrong';
-        ansSummary.innerHTML = `Bạn chọn: <strong style="color:#f87171;">${userAns}</strong> • Đáp án đúng: <strong style="color:#34d399;">${correctAns}</strong>`;
+        ansSummary.innerHTML = `Bạn chọn: <strong style="color:#dc2626;">${userAns}</strong> • Đáp án đúng: <strong style="color:#059669;">${correctAns}</strong>`;
     }
 
     if (btnPrev) btnPrev.disabled = qId <= range.min;
@@ -998,7 +998,7 @@ window.openQuestionReview = function(qId) {
     const hasRealTranscript = q.transcript && q.transcript.trim() && !q.transcript.includes('chưa được nhập');
     if (q.part <= 4 && hasRealTranscript) {
         const hasVi = q.transcriptVi && q.transcriptVi.trim();
-        html += `<div class="rev-section">
+        html += `<div class="rev-section transcript-box">
                     <div class="rev-section-title tr-title">🎧 Transcript Listening</div>`;
         if (hasVi) {
             html += `<div class="rev-transcript-grid">

@@ -1,17 +1,21 @@
 :root {
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --secondary: #8b5cf6;
+    --primary: #4361ee;
+    --primary-hover: #3a0ca3;
+    --secondary: #7209b7;
+    --accent: #f72585;
     --danger: #ef4444;
     --danger-hover: #dc2626;
-    --bg-color: #0f172a;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --glass-bg: rgba(30, 41, 59, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --correct: rgba(16, 185, 129, 0.2);
+    --bg-color: #f4f8ff;
+    --bg-page: #f8fafc;
+    --surface: #ffffff;
+    --text-main: #0f172a;
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+    --glass-bg: rgba(255, 255, 255, 0.92);
+    --glass-border: #e2e8f0;
+    --correct: #ecfdf5;
     --correct-border: #10b981;
-    --wrong: rgba(244, 63, 94, 0.2);
+    --wrong: #fff1f2;
     --wrong-border: #f43f5e;
 }
 
@@ -1769,4 +1773,889 @@ audio {
 .rev-section.exp-box {
     border-left: 3px solid #10b981;
     background: rgba(16, 185, 129, 0.08);
+}
+
+/* ==========================================================================
+   BRIGHT PASTEL ACADEMIC & CAT PAW FRAME THEME
+   Inspired by englishwithmsnguyet-dev.github.io/vstepspeakingpart1b1/
+   ========================================================================== */
+
+@keyframes catPawFloatGentle {
+    0%, 100% { transform: rotate(-14deg) translateY(0px); }
+    50% { transform: rotate(-8deg) translateY(-4px); }
+}
+
+@keyframes catPawFloatAlt {
+    0%, 100% { transform: rotate(12deg) translateY(0px); }
+    50% { transform: rotate(6deg) translateY(-4px); }
+}
+
+/* Bright Airy Page Canvas with Subtle Pastel Glows & Paw Watermark */
+body {
+    background-color: #f4f8ff !important;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23f472b6' fill-opacity='0.055'%3E%3Cellipse cx='34' cy='40' rx='8' ry='6.2'/%3E%3Ccircle cx='24' cy='29' r='3.5'/%3E%3Ccircle cx='31' cy='24' r='3.5'/%3E%3Ccircle cx='39' cy='25' r='3.5'/%3E%3Ccircle cx='45' cy='31' r='3.2'/%3E%3C/g%3E%3Cg fill='%2338bdf8' fill-opacity='0.055' transform='translate(72,66) rotate(20)'%3E%3Cellipse cx='26' cy='30' rx='7.5' ry='5.8'/%3E%3Ccircle cx='17' cy='20' r='3.2'/%3E%3Ccircle cx='24' cy='16' r='3.2'/%3E%3Ccircle cx='31' cy='17' r='3.2'/%3E%3Ccircle cx='37' cy='22' r='3'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 22%, rgba(244, 114, 182, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(129, 140, 248, 0.12) 0%, transparent 50%) !important;
+    color: #0f172a !important;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid #dbeafe !important;
+    box-shadow: 0 10px 30px -8px rgba(67, 97, 238, 0.10) !important;
+}
+
+/* Bright Pastel Login Backdrop + Cat-Paw Signature Card */
+#login-screen {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23f472b6' fill-opacity='0.09'%3E%3Cellipse cx='30' cy='36' rx='8' ry='6'/%3E%3Ccircle cx='21' cy='26' r='3.4'/%3E%3Ccircle cx='28' cy='21' r='3.4'/%3E%3Ccircle cx='36' cy='22' r='3.4'/%3E%3Ccircle cx='42' cy='28' r='3'/%3E%3C/g%3E%3Cg fill='%2338bdf8' fill-opacity='0.09' transform='translate(58,56) rotate(22)'%3E%3Cellipse cx='24' cy='28' rx='7' ry='5.5'/%3E%3Ccircle cx='16' cy='19' r='3'/%3E%3Ccircle cx='22' cy='15' r='3'/%3E%3Ccircle cx='29' cy='16' r='3'/%3E%3Ccircle cx='34' cy='21' r='2.8'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 18% 20%, rgba(125, 211, 252, 0.45), transparent 48%),
+        radial-gradient(circle at 82% 80%, rgba(251, 207, 232, 0.5), transparent 48%),
+        linear-gradient(135deg, #eff6ff 0%, #fdf2f8 55%, #f5f3ff 100%) !important;
+}
+
+.login-card-custom {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23f472b6' fill-opacity='0.075'%3E%3Cellipse cx='24' cy='28' rx='7' ry='5.5'/%3E%3Ccircle cx='16' cy='19' r='3'/%3E%3Ccircle cx='22' cy='15' r='3'/%3E%3Ccircle cx='29' cy='16' r='3'/%3E%3Ccircle cx='34' cy='21' r='2.8'/%3E%3C/g%3E%3Cg fill='%2338bdf8' fill-opacity='0.07' transform='translate(46,42) rotate(22)'%3E%3Cellipse cx='20' cy='24' rx='6.5' ry='5'/%3E%3Ccircle cx='13' cy='16' r='2.8'/%3E%3Ccircle cx='19' cy='12' r='2.8'/%3E%3Ccircle cx='25' cy='13' r='2.8'/%3E%3Ccircle cx='30' cy='18' r='2.5'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(155deg, #ffffff 0%, #f8fbff 60%, #fff5fa 100%) !important;
+    border: 2.5px solid #7dd3fc !important;
+    box-shadow: 0 22px 50px -12px rgba(67, 97, 238, 0.22), 0 0 0 5px rgba(244, 114, 182, 0.12) !important;
+}
+
+.login-card-custom::before {
+    content: "🐾" !important;
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: 22px;
+    opacity: 0.7;
+    transform: rotate(-16deg);
+    pointer-events: none;
+}
+
+.login-card-custom::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: contain;
+    animation: catPawFloatGentle 3.2s ease-in-out infinite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fff1f2' stroke='%23f472b6' stroke-width='3'/%3E%3Cellipse cx='32' cy='39' rx='12' ry='9.5' fill='%23f472b6'/%3E%3Ccircle cx='18' cy='27' r='5' fill='%23f472b6'/%3E%3Ccircle cx='27' cy='20' r='5.2' fill='%23f472b6'/%3E%3Ccircle cx='37' cy='20' r='5.2' fill='%23f472b6'/%3E%3Ccircle cx='46' cy='27' r='5' fill='%23f472b6'/%3E%3C/svg%3E");
+}
+
+/* Bright Header Bar */
+.test-header {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom: 2px solid #dbeafe !important;
+    box-shadow: 0 4px 18px rgba(67, 97, 238, 0.08) !important;
+    color: #0f172a !important;
+}
+
+.student-info .label {
+    color: #64748b !important;
+    font-weight: 500;
+}
+
+.student-info .value {
+    color: #1e293b !important;
+    font-weight: 600 !important;
+}
+
+.timer {
+    background: linear-gradient(135deg, #4361ee, #7209b7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none !important;
+    filter: drop-shadow(0 2px 6px rgba(67, 97, 238, 0.18));
+}
+
+.timer.warning {
+    background: linear-gradient(135deg, #ef4444, #e11d48);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.test-badge {
+    background: linear-gradient(135deg, #eff6ff, #fdf2f8) !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #3730a3 !important;
+    box-shadow: 0 2px 8px rgba(67, 97, 238, 0.1);
+}
+
+.tab-badge {
+    background: #fff1f2 !important;
+    border: 1.5px solid #fb7185 !important;
+    color: #be123c !important;
+    box-shadow: 0 2px 10px rgba(244, 63, 94, 0.18) !important;
+}
+
+/* Main Content Area (Light) */
+.main-content {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.home-content {
+    padding: 36px 32px 54px !important;
+    max-width: 1060px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.home-hero-title,
+.home-content h2 {
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    margin-bottom: 18px !important;
+    background: linear-gradient(135deg, #4361ee 0%, #7209b7 55%, #ec4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+/* ==========================================================================
+   REUSABLE CAT PAW FRAME (KHUNG TAI MÈO + DẤU CHÂN MÈO)
+   ========================================================================== */
+.cat-frame-card,
+.instructions-card,
+.test-selector-box,
+.audio-panel,
+#result-modal .modal-content {
+    position: relative !important;
+    margin-top: 28px !important;
+    border-radius: 22px !important;
+    overflow: visible !important;
+    border: 2px solid #7dd3fc !important;
+    background-color: #ffffff !important;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23f472b6' fill-opacity='0.085'%3E%3Cellipse cx='24' cy='28' rx='7' ry='5.5'/%3E%3Ccircle cx='16' cy='19' r='3'/%3E%3Ccircle cx='22' cy='15' r='3'/%3E%3Ccircle cx='29' cy='16' r='3'/%3E%3Ccircle cx='34' cy='21' r='2.8'/%3E%3C/g%3E%3Cg fill='%2338bdf8' fill-opacity='0.08' transform='translate(46,42) rotate(22)'%3E%3Cellipse cx='20' cy='24' rx='6.5' ry='5'/%3E%3Ccircle cx='13' cy='16' r='2.8'/%3E%3Ccircle cx='19' cy='12' r='2.8'/%3E%3Ccircle cx='25' cy='13' r='2.8'/%3E%3Ccircle cx='30' cy='18' r='2.5'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(145deg, #eff8ff 0%, #ffffff 55%, #fdf2f8 100%) !important;
+    box-shadow: 0 12px 28px -6px rgba(14, 165, 233, 0.15), 0 0 0 4px rgba(244, 114, 182, 0.08) !important;
+    color: #0f172a !important;
+}
+
+/* Tai mèo nhô trên viền khung */
+.cat-frame-card::before,
+.instructions-card::before,
+.test-selector-box::before,
+.audio-panel::before,
+#result-modal .modal-content::before {
+    content: "" !important;
+    position: absolute !important;
+    top: -19px !important;
+    left: 24px !important;
+    width: 82px !important;
+    height: 22px !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+    background-repeat: no-repeat !important;
+    background-size: contain !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='82' height='22' viewBox='0 0 82 22'%3E%3Cpath d='M4 21 C5 6, 13 1, 19 2 C24 3, 30 12, 33 21 Z' fill='%23eff8ff' stroke='%237dd3fc' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M10 19 C11 10, 15 6, 18.5 6.8 C22 7.5, 25 13, 27 19 Z' fill='%23fbcfe8'/%3E%3Cpath d='M49 21 C52 12, 58 3, 63 2 C69 1, 77 6, 78 21 Z' fill='%23eff8ff' stroke='%237dd3fc' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M55 19 C57 13, 60 7.5, 63.5 6.8 C67 6, 71 10, 72 19 Z' fill='%23fbcfe8'/%3E%3C/svg%3E") !important;
+}
+
+/* Dấu chân mèo nổi sinh động góc phải trên */
+.cat-frame-card::after,
+.instructions-card::after,
+.test-selector-box::after,
+.audio-panel::after,
+#result-modal .modal-content::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -15px !important;
+    right: 20px !important;
+    width: 34px !important;
+    height: 34px !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+    background-repeat: no-repeat !important;
+    background-size: contain !important;
+    animation: catPawFloatGentle 3.2s ease-in-out infinite !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fff1f2' stroke='%23f472b6' stroke-width='3'/%3E%3Cellipse cx='32' cy='39' rx='12' ry='9.5' fill='%23f472b6'/%3E%3Ccircle cx='18' cy='27' r='5' fill='%23f472b6'/%3E%3Ccircle cx='27' cy='20' r='5.2' fill='%23f472b6'/%3E%3Ccircle cx='37' cy='20' r='5.2' fill='%23f472b6'/%3E%3Ccircle cx='46' cy='27' r='5' fill='%23f472b6'/%3E%3C/svg%3E") !important;
+}
+
+/* Instructions Inner Styling */
+.instructions-card {
+    padding: 26px 26px 22px !important;
+}
+
+.instructions-heading {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #4361ee !important;
+    border-bottom: 2px dashed #bae6fd !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 14px !important;
+}
+
+.instructions-intro {
+    color: #334155 !important;
+    margin-bottom: 16px !important;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.test-rule-notice {
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+    border: 1.5px solid #fda4af !important;
+    border-left: 5px solid #f43f5e !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    margin-bottom: 26px !important;
+    font-size: 14px !important;
+    color: #9f1239 !important;
+    line-height: 1.55 !important;
+}
+
+/* Mini Cat Frames for Listening & Reading Skill Boxes */
+.skill-detail.cat-frame-mini {
+    position: relative;
+    margin-top: 24px;
+    margin-bottom: 16px;
+    padding: 18px 20px 10px;
+    border-radius: 18px;
+    overflow: visible;
+}
+
+.skill-detail.skill-listening {
+    border: 2px solid #93c5fd;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%2338bdf8' fill-opacity='0.08'%3E%3Cellipse cx='20' cy='24' rx='6' ry='4.6'/%3E%3Ccircle cx='13' cy='16' r='2.5'/%3E%3Ccircle cx='19' cy='13' r='2.5'/%3E%3Ccircle cx='25' cy='14' r='2.5'/%3E%3Ccircle cx='29' cy='18' r='2.3'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(145deg, #f0f9ff 0%, #ffffff 70%, #eff6ff 100%);
+    box-shadow: 0 6px 18px -6px rgba(59, 130, 246, 0.16);
+}
+
+.skill-detail.skill-listening::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 20px;
+    width: 68px;
+    height: 18px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='82' height='22' viewBox='0 0 82 22'%3E%3Cpath d='M4 21 C5 6, 13 1, 19 2 C24 3, 30 12, 33 21 Z' fill='%23f0f9ff' stroke='%2393c5fd' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M10 19 C11 10, 15 6, 18.5 6.8 C22 7.5, 25 13, 27 19 Z' fill='%23bfdbfe'/%3E%3Cpath d='M49 21 C52 12, 58 3, 63 2 C69 1, 77 6, 78 21 Z' fill='%23f0f9ff' stroke='%2393c5fd' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M55 19 C57 13, 60 7.5, 63.5 6.8 C67 6, 71 10, 72 19 Z' fill='%23bfdbfe'/%3E%3C/svg%3E");
+}
+
+.skill-detail.skill-listening::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: contain;
+    animation: catPawFloatAlt 3.4s ease-in-out infinite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e0f2fe' stroke='%2338bdf8' stroke-width='3'/%3E%3Cellipse cx='32' cy='39' rx='12' ry='9.5' fill='%230284c7'/%3E%3Ccircle cx='18' cy='27' r='5' fill='%230284c7'/%3E%3Ccircle cx='27' cy='20' r='5.2' fill='%230284c7'/%3E%3Ccircle cx='37' cy='20' r='5.2' fill='%230284c7'/%3E%3Ccircle cx='46' cy='27' r='5' fill='%230284c7'/%3E%3C/svg%3E");
+}
+
+.skill-detail.skill-reading {
+    border: 2px solid #d8b4fe;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23c084fc' fill-opacity='0.09'%3E%3Cellipse cx='20' cy='24' rx='6' ry='4.6'/%3E%3Ccircle cx='13' cy='16' r='2.5'/%3E%3Ccircle cx='19' cy='13' r='2.5'/%3E%3Ccircle cx='25' cy='14' r='2.5'/%3E%3Ccircle cx='29' cy='18' r='2.3'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(145deg, #faf5ff 0%, #ffffff 70%, #fdf2f8 100%);
+    box-shadow: 0 6px 18px -6px rgba(139, 92, 246, 0.16);
+}
+
+.skill-detail.skill-reading::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 20px;
+    width: 68px;
+    height: 18px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='82' height='22' viewBox='0 0 82 22'%3E%3Cpath d='M4 21 C5 6, 13 1, 19 2 C24 3, 30 12, 33 21 Z' fill='%23faf5ff' stroke='%23d8b4fe' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M10 19 C11 10, 15 6, 18.5 6.8 C22 7.5, 25 13, 27 19 Z' fill='%23fbcfe8'/%3E%3Cpath d='M49 21 C52 12, 58 3, 63 2 C69 1, 77 6, 78 21 Z' fill='%23faf5ff' stroke='%23d8b4fe' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M55 19 C57 13, 60 7.5, 63.5 6.8 C67 6, 71 10, 72 19 Z' fill='%23fbcfe8'/%3E%3C/svg%3E");
+}
+
+.skill-detail.skill-reading::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: contain;
+    animation: catPawFloatGentle 3.5s ease-in-out infinite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f3e8ff' stroke='%23c084fc' stroke-width='3'/%3E%3Cellipse cx='32' cy='39' rx='12' ry='9.5' fill='%239333ea'/%3E%3Ccircle cx='18' cy='27' r='5' fill='%239333ea'/%3E%3Ccircle cx='27' cy='20' r='5.2' fill='%239333ea'/%3E%3Ccircle cx='37' cy='20' r='5.2' fill='%239333ea'/%3E%3Ccircle cx='46' cy='27' r='5' fill='%239333ea'/%3E%3C/svg%3E");
+}
+
+.skill-detail h4 {
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.skill-detail.skill-listening h4 { color: #0369a1; }
+.skill-detail.skill-reading h4 { color: #7e22ce; }
+
+.skill-detail ul {
+    list-style-type: none;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+.skill-detail li {
+    color: #334155;
+    font-size: 14.5px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+}
+
+.skill-detail li strong {
+    color: #0f172a;
+    font-weight: 600;
+}
+
+/* Test Selector Box & Cards (Bright Cat Theme) */
+.test-selector-box {
+    padding: 20px 22px !important;
+}
+
+.test-selector-header {
+    color: #3730a3 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    margin-bottom: 14px !important;
+}
+
+.test-select-card {
+    background: #ffffff !important;
+    border: 2px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.test-select-card::after {
+    content: "🐾";
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    font-size: 18px;
+    opacity: 0.18;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.test-select-card:hover {
+    border-color: #60a5fa !important;
+    background: #f0f9ff !important;
+    box-shadow: 0 10px 22px -6px rgba(59, 130, 246, 0.22);
+}
+
+.test-select-card:hover::after,
+.test-select-card.active::after {
+    opacity: 0.45;
+    transform: scale(1.12) rotate(-8deg);
+}
+
+.test-select-card.active {
+    border-color: #4361ee !important;
+    background: linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #fdf2f8 100%) !important;
+    box-shadow: 0 10px 24px -6px rgba(67, 97, 238, 0.28), 0 0 0 3px rgba(244, 114, 182, 0.18) !important;
+}
+
+.test-card-title {
+    color: #1e293b !important;
+    font-weight: 700 !important;
+}
+
+.test-select-card.active .test-card-title {
+    color: #3730a3 !important;
+}
+
+.test-card-check {
+    color: #059669 !important;
+    background: #d1fae5;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+}
+
+.test-card-meta {
+    color: #64748b !important;
+}
+
+/* Vibrant Bright Mode Buttons */
+.test-modes {
+    display: flex;
+    gap: 14px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+.test-modes .btn {
+    flex: 1;
+    min-width: 200px;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+    padding: 15px 20px !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.btn-mode-listening {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.4) !important;
+}
+
+.btn-mode-reading {
+    background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%) !important;
+    box-shadow: 0 8px 20px -4px rgba(139, 92, 246, 0.4) !important;
+}
+
+.btn-mode-full {
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+    box-shadow: 0 8px 20px -4px rgba(244, 63, 94, 0.4) !important;
+}
+
+.test-modes .btn:hover {
+    transform: translateY(-3px) !important;
+    filter: brightness(1.05);
+}
+
+.btn-secondary {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    border: 1.5px solid #cbd5e1 !important;
+    font-weight: 600 !important;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+}
+
+/* Bright Tabs in Test Screen */
+.test-tabs {
+    background: #ffffff !important;
+    border: 1.5px solid #dbeafe !important;
+    box-shadow: 0 4px 14px rgba(67, 97, 238, 0.08) !important;
+}
+
+.test-tabs .tab-btn {
+    color: #475569 !important;
+}
+
+.test-tabs .tab-btn:hover {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+}
+
+.test-tabs .tab-btn.active {
+    background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(67, 97, 238, 0.32) !important;
+}
+
+/* Bright Right Sidebar (Phiếu Trả Lời) */
+.right-sidebar,
+.split-right {
+    background: linear-gradient(180deg, #f8fbff 0%, #fff8fc 100%) !important;
+    border-left: 2px solid #dbeafe !important;
+    color: #0f172a !important;
+}
+
+.sidebar-header {
+    padding: 12px 14px 10px !important;
+    border-bottom: 1.5px dashed #bae6fd !important;
+}
+
+.sidebar-header h3 {
+    color: #3730a3 !important;
+    font-weight: 700 !important;
+    font-size: 18px !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar-header h3::after {
+    content: "🐾";
+    font-size: 16px;
+}
+
+/* Cat-Paw Audio Panel */
+.audio-panel {
+    margin-top: 22px !important;
+    margin-bottom: 16px !important;
+    padding: 16px 16px 10px !important;
+}
+
+.audio-panel::before {
+    top: -16px !important;
+    left: 18px !important;
+    width: 68px !important;
+    height: 18px !important;
+}
+
+.audio-panel::after {
+    top: -13px !important;
+    right: 14px !important;
+    width: 28px !important;
+    height: 28px !important;
+}
+
+.audio-overlay {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1.5px dashed #f59e0b !important;
+    color: #b45309 !important;
+    font-weight: 600;
+}
+
+/* Bright Bubble Groups (Mini Pastel Cat Cards) */
+.bubble-group {
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px !important;
+    box-shadow: 0 4px 12px rgba(67, 97, 238, 0.06);
+    position: relative;
+}
+
+.bubble-group::after {
+    content: "🐾";
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 14px;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.bubble-group-title {
+    color: #4361ee !important;
+    border-bottom: 1.5px dashed #c7d2fe !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 10px !important;
+    font-weight: 700 !important;
+}
+
+.bubble-qnum {
+    color: #1e293b !important;
+    width: 34px !important;
+}
+
+.bubble-sheet-container .bubble-circle {
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+    font-weight: 600;
+}
+
+.bubble-sheet-container .bubble-circle:hover {
+    border-color: #4361ee;
+    background-color: #eff6ff;
+    color: #4361ee;
+}
+
+.bubble-sheet-container .bubble-circle.selected {
+    background-color: #4361ee;
+    color: #ffffff;
+    border-color: #4361ee;
+    box-shadow: 0 3px 10px rgba(67, 97, 238, 0.35);
+}
+
+/* Bright Scrollbars */
+::-webkit-scrollbar-thumb,
+.bubble-sheet-container::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45) !important;
+}
+::-webkit-scrollbar-thumb:hover,
+.bubble-sheet-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.6) !important;
+}
+
+/* Bright Modals with Cat Frames */
+.modal {
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(6px) !important;
+}
+
+#result-modal .modal-content {
+    margin-top: 0 !important;
+    padding: 32px 28px 26px !important;
+    color: #0f172a !important;
+}
+
+.modal-content h2 {
+    color: #3730a3 !important;
+    font-weight: 700 !important;
+}
+
+.score-box {
+    background: #ffffff !important;
+    border: 1.5px solid #dbeafe !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 12px rgba(67, 97, 238, 0.08);
+    color: #334155 !important;
+}
+
+.score-box h3 {
+    color: #4361ee !important;
+    font-weight: 700 !important;
+}
+
+.score-box .score {
+    color: #0f172a !important;
+}
+
+.total-score {
+    border-top: 2px dashed #bae6fd !important;
+}
+
+.total-score h3 {
+    color: #334155 !important;
+}
+
+.total-score .score {
+    color: #059669 !important;
+}
+
+.result-tab-switches {
+    background: #fff1f2 !important;
+    border: 1.5px solid #fda4af !important;
+    color: #be123c !important;
+}
+
+/* Tab Switch Warning Modal — Bright Coral Cat Frame */
+.tab-warning-box {
+    position: relative !important;
+    overflow: visible !important;
+    background: linear-gradient(145deg, #fff1f2 0%, #ffffff 55%, #fef2f2 100%) !important;
+    border: 2.5px solid #fb7185 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 20px 45px rgba(225, 29, 72, 0.22), 0 0 0 4px rgba(251, 113, 133, 0.14) !important;
+    color: #0f172a !important;
+}
+
+.tab-warning-box::before {
+    content: "" !important;
+    position: absolute !important;
+    top: -19px !important;
+    left: 24px !important;
+    width: 82px !important;
+    height: 22px !important;
+    pointer-events: none !important;
+    background-repeat: no-repeat !important;
+    background-size: contain !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='82' height='22' viewBox='0 0 82 22'%3E%3Cpath d='M4 21 C5 6, 13 1, 19 2 C24 3, 30 12, 33 21 Z' fill='%23fff1f2' stroke='%23fb7185' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M10 19 C11 10, 15 6, 18.5 6.8 C22 7.5, 25 13, 27 19 Z' fill='%23fecdd3'/%3E%3Cpath d='M49 21 C52 12, 58 3, 63 2 C69 1, 77 6, 78 21 Z' fill='%23fff1f2' stroke='%23fb7185' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M55 19 C57 13, 60 7.5, 63.5 6.8 C67 6, 71 10, 72 19 Z' fill='%23fecdd3'/%3E%3C/svg%3E") !important;
+}
+
+.warning-title {
+    color: #dc2626 !important;
+}
+
+.warning-text {
+    color: #1e293b !important;
+    font-weight: 500;
+}
+
+.warning-counter-pill {
+    background: #ffe4e6 !important;
+    border: 1.5px solid #f43f5e !important;
+    color: #9f1239 !important;
+}
+
+.warning-counter-pill strong {
+    color: #e11d48 !important;
+}
+
+.warning-subtext {
+    background: #fff5f5 !important;
+    border: 1px solid #fecdd3;
+    color: #475569 !important;
+}
+
+/* ==========================================================================
+   BRIGHT REVIEW MODE & CAT-PAW EXPLANATION PANEL
+   ========================================================================== */
+.review-filter-bar {
+    background: linear-gradient(135deg, #eff6ff, #fdf2f8) !important;
+    border: 1.5px solid #bfdbfe !important;
+}
+
+.review-hint {
+    color: #3730a3 !important;
+    font-weight: 600 !important;
+}
+
+.rev-filter-btn {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+
+.rev-filter-btn:hover {
+    border-color: #4361ee !important;
+    color: #4361ee !important;
+}
+
+.rev-filter-btn.active {
+    background: linear-gradient(135deg, #4361ee, #7209b7) !important;
+    border-color: #4361ee !important;
+    color: #ffffff !important;
+}
+
+.bubble-row.review-clickable:hover {
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
+}
+
+.bubble-row.review-active {
+    background: linear-gradient(135deg, #eef2ff, #fdf2f8) !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.16) !important;
+}
+
+.review-detail-panel {
+    background: #ffffff !important;
+    border-top: 3px solid #7dd3fc !important;
+    box-shadow: 0 -10px 30px rgba(67, 97, 238, 0.14) !important;
+}
+
+.review-panel-header {
+    background: linear-gradient(135deg, #eff8ff 0%, #ffffff 55%, #fdf2f8 100%) !important;
+    border-bottom: 1.5px solid #dbeafe !important;
+}
+
+.rev-part-badge {
+    background: #eef2ff !important;
+    color: #4338ca !important;
+    border: 1px solid #c7d2fe;
+}
+
+.rev-status-badge.correct {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border-color: #6ee7b7 !important;
+}
+
+.rev-status-badge.wrong {
+    background: #ffe4e6 !important;
+    color: #9f1239 !important;
+    border-color: #fda4af !important;
+}
+
+.rev-status-badge.skipped {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    border-color: #fcd34d !important;
+}
+
+.rev-ans-summary {
+    color: #334155 !important;
+    font-weight: 500;
+}
+
+.rev-ctrl-btn {
+    background: #ffffff !important;
+    color: #334155 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    font-weight: 600 !important;
+}
+
+.rev-ctrl-btn:hover {
+    background: #eff6ff !important;
+    border-color: #4361ee !important;
+    color: #4361ee !important;
+}
+
+.rev-ctrl-close:hover {
+    background: #fff1f2 !important;
+    border-color: #f43f5e !important;
+    color: #e11d48 !important;
+}
+
+.review-panel-body {
+    background: #f8fbff !important;
+    color: #0f172a !important;
+}
+
+.rev-section {
+    background: #ffffff !important;
+    border: 1.5px solid #dbeafe !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+
+.rev-section.transcript-box {
+    margin-top: 0 !important;
+    font-style: normal !important;
+    border: 1.5px solid #d8b4fe !important;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='%23f472b6' fill-opacity='0.065'%3E%3Cellipse cx='22' cy='26' rx='6.5' ry='5'/%3E%3Ccircle cx='15' cy='18' r='2.8'/%3E%3Ccircle cx='21' cy='14' r='2.8'/%3E%3Ccircle cx='27' cy='15' r='2.8'/%3E%3Ccircle cx='32' cy='20' r='2.5'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(145deg, #faf5ff 0%, #ffffff 60%, #fdf2f8 100%) !important;
+}
+
+.rev-section-title.q-title { color: #1d4ed8 !important; }
+.rev-section-title.tr-title { color: #7e22ce !important; }
+.rev-section-title.exp-title { color: #047857 !important; }
+
+.rev-question-text {
+    color: #0f172a !important;
+    font-weight: 600 !important;
+}
+
+.rev-option-item {
+    background: #f8fafc !important;
+    border: 1.5px solid #e2e8f0 !important;
+    color: #334155 !important;
+}
+
+.rev-option-item.is-correct {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600 !important;
+}
+
+.rev-option-item.is-wrong-user {
+    background: #fff1f2 !important;
+    border-color: #f43f5e !important;
+    color: #9f1239 !important;
+}
+
+.rev-transcript-col {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid #e9d5ff !important;
+}
+
+.rev-transcript-lang {
+    color: #7c3aed !important;
+}
+
+.rev-transcript-text {
+    color: #0f172a !important;
+}
+
+.rev-transcript-text.vi {
+    color: #334155 !important;
+}
+
+.rev-section.exp-box {
+    border: 1.5px solid #a7f3d0 !important;
+    border-left: 4px solid #10b981 !important;
+    background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 70%) !important;
+}
+
+.rev-explanation-text {
+    color: #0f172a !important;
 }
