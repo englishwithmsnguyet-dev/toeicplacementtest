@@ -19,8 +19,8 @@ const TEST_CONFIGS = {
     test02: {
         id: 'test02',
         shortName: 'PLACEMENT TEST 02',
-        title: 'ETS 2026 - TEST 02',
-        description: 'Đề thi chuẩn bộ ETS 2026 (Test 02) kèm đầy đủ 4 đoạn Directions gốc, Transcript Listening song ngữ Anh–Việt chuẩn 100% và Giải thích đáp án chi tiết 200 câu.',
+        title: 'ETS 2026 - TEST 02 (IIG CBT)',
+        description: 'Giao diện Thi Máy CBT chuẩn IIG cho bộ ETS 2026 (Test 02): tự đồng bộ Audio với từng câu hỏi Listening, chia đôi màn hình Part 6–7, cắm cờ câu phân vân, kèm Transcript song ngữ và Giải thích chi tiết 200 câu.',
         hasDetailedReview: true,
         listeningPdf: 'data/pdf/listening_test_02.pdf',
         readingPdf: 'data/pdf/reading_test_02.pdf',
@@ -330,10 +330,22 @@ function renderTestLobby(testId) {
     if (titleEl) titleEl.textContent = `🐾 ${cfg.shortName}`;
     if (subEl) subEl.textContent = cfg.title;
     if (descEl) descEl.textContent = cfg.description || '';
-    if (badgeEl) badgeEl.style.display = cfg.hasDetailedReview ? 'inline-flex' : 'none';
+    if (badgeEl) {
+        const isCbt = !!(window.CBT && window.CBT.canUse(testId));
+        if (isCbt) {
+            badgeEl.textContent = '🖥️ Thi Máy CBT chuẩn IIG • Giải chi tiết 200 câu';
+            badgeEl.style.display = 'inline-flex';
+        } else if (cfg.hasDetailedReview) {
+            badgeEl.textContent = '✨ Giải chi tiết 200 câu & Transcript';
+            badgeEl.style.display = 'inline-flex';
+        } else {
+            badgeEl.style.display = 'none';
+        }
+    }
 }
 
 function resetActiveTestSession() {
+    if (window.CBT) window.CBT.stop();
     resultModal.classList.remove('active');
     const warningModal = document.getElementById('tab-warning-modal');
     if (warningModal) warningModal.classList.remove('active');
@@ -510,6 +522,25 @@ window.startTest = function(mode) {
         audioNotice.style.color = '#ef4444';
     }
     
+    // Auto-collapse left sidebar during test to maximize test workspace
+    const shell = document.querySelector('.app-shell');
+    if (shell) {
+        shell.classList.add('sidebar-collapsed');
+        shell.classList.remove('sidebar-mobile-open');
+    }
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (backdrop) backdrop.classList.remove('active');
+
+    // Delegate to IIG Computer-Based Test (CBT) engine if available for this test
+    if (window.CBT && window.CBT.canUse(state.selectedTestId)) {
+        document.getElementById('header-timer').style.display = 'block';
+        document.getElementById('header-submit').style.display = 'block';
+        btnSubmit.innerText = 'Nộp Bài';
+        btnSubmit.style.display = 'block';
+        window.CBT.start(state.selectedTestId, mode);
+        return;
+    }
+
     document.getElementById('home-section').classList.remove('active');
     const lobbySec = document.getElementById('test-lobby-section');
     if (lobbySec) lobbySec.classList.remove('active');
@@ -519,15 +550,6 @@ window.startTest = function(mode) {
     document.getElementById('header-submit').style.display = 'block'; // Hiển thị nút nộp bài
     btnSubmit.innerText = 'Nộp Bài';
     btnSubmit.style.display = 'block';
-
-    // Auto-collapse left sidebar during test to maximize PDF + Answer Sheet space
-    const shell = document.querySelector('.app-shell');
-    if (shell) {
-        shell.classList.add('sidebar-collapsed');
-        shell.classList.remove('sidebar-mobile-open');
-    }
-    const backdrop = document.getElementById('sidebar-backdrop');
-    if (backdrop) backdrop.classList.remove('active');
     
     // Hide tabs if not full test
     const tabs = document.querySelector('.test-tabs');
@@ -684,6 +706,9 @@ window.selectBubble = function(qId, option) {
 function submitTest() {
     state.isTestRunning = false;
     clearInterval(state.timerInterval);
+    if (audio && !audio.paused) {
+        audio.pause();
+    }
     
     // Close tab warning modal if open
     const warningModal = document.getElementById('tab-warning-modal');
@@ -949,6 +974,12 @@ function reviewTest() {
 
     const reviewHeaderActions = document.getElementById('review-header-actions');
     if (reviewHeaderActions) reviewHeaderActions.style.display = 'flex';
+
+    // Delegate to CBT Review Mode when test was taken in CBT interface
+    if (window.CBT && window.CBT.isActive()) {
+        window.CBT.enterReviewMode();
+        return;
+    }
 
     const reviewFilterBar = document.getElementById('review-filter-bar');
     if (reviewFilterBar) reviewFilterBar.classList.remove('hidden');
