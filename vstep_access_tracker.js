@@ -647,6 +647,48 @@
       if (summaryParts.length) return summaryParts.join(' | ');
     }
 
+    // 0B. TOEIC Placement Test (#result-modal.active)
+    var toeicModal = document.getElementById('result-modal');
+    var resTotalEl = document.getElementById('res-total');
+    if (toeicModal && toeicModal.classList.contains('active') && resTotalEl && isVisible(toeicModal)) {
+      var lCor = document.getElementById('res-l-correct');
+      var lScr = document.getElementById('res-l-score');
+      var rCor = document.getElementById('res-r-correct');
+      var rScr = document.getElementById('res-r-score');
+      var tVal = cleanText(resTotalEl.textContent, 20);
+      var lValTxt = lScr ? cleanText(lScr.textContent, 20) : '';
+      var rValTxt = rScr ? cleanText(rScr.textContent, 20) : '';
+      var lCorTxt = lCor ? cleanText(lCor.textContent, 20) : '';
+      var rCorTxt = rCor ? cleanText(rCor.textContent, 20) : '';
+      var tParts = [];
+      if (isVisible(resTotalEl) && tVal) tParts.push('Tổng: ' + tVal + '/990');
+      if (lScr && isVisible(lScr) && lValTxt) tParts.push('L: ' + lValTxt + (lCorTxt ? ' (' + lCorTxt + ')' : ''));
+      if (rScr && isVisible(rScr) && rValTxt) tParts.push('R: ' + rValTxt + (rCorTxt ? ' (' + rCorTxt + ')' : ''));
+      if (tParts.length) return tParts.join(' | ');
+    }
+
+    // 0C. TOEIC Listening (#result-modal + #modal-score / #modal-total)
+    var mScoreEl = document.getElementById('modal-score');
+    var mTotalEl = document.getElementById('modal-total');
+    if (mScoreEl && mTotalEl && isVisible(mScoreEl)) {
+      var ms = cleanText(mScoreEl.textContent, 15);
+      var mt = cleanText(mTotalEl.textContent, 15).replace(/^\//, '');
+      if (ms !== '' && mt && parseInt(mt, 10) > 0) {
+        addFinding('Điểm: ' + ms + '/' + mt);
+      }
+    }
+
+    // 0D. TOEIC Reading Part 5 (#summaryScore / #summaryTotal)
+    var sumScoreEl = document.getElementById('summaryScore');
+    var sumTotalEl = document.getElementById('summaryTotal');
+    if (sumScoreEl && sumTotalEl && isVisible(sumScoreEl)) {
+      var ss = cleanText(sumScoreEl.textContent, 15);
+      var st = cleanText(sumTotalEl.textContent, 15);
+      if (ss !== '' && st && parseInt(st, 10) > 0) {
+        addFinding('Điểm Part 5: ' + ss + '/' + st);
+      }
+    }
+
     // 1. Reading Mock Tests chi tiết
     var rScore = document.getElementById('results-score-num');
     var rCorrect = document.getElementById('results-correct-count');
@@ -864,11 +906,12 @@
     }, useBeacon);
   }
 
-  // 4C. LISTENING (Trắc nghiệm & Chép chính tả) & READING (Kết quả bài đọc)
+  // 4C. LISTENING (Trắc nghiệm & Chép chính tả), READING & TOEIC PLACEMENT TEST
   function captureQuizAndDictationResult(useBeacon) {
     if (!sessionState || isMarkedTeacherSession()) return;
     var skill = inferSiteSkill();
-    if (skill !== 'LISTENING' && skill !== 'READING' && SITE_ID !== 'vstepmocktests') return;
+    var isToeicQuiz = (SITE_ID === 'toeicplacementtest' || SITE_ID === 'toeiclistening' || SITE_ID === 'toeicreadingpart5');
+    if (skill !== 'LISTENING' && skill !== 'READING' && SITE_ID !== 'vstepmocktests' && !isToeicQuiz) return;
 
     var res = detectCurrentResult();
     if (!res) return;

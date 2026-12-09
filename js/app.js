@@ -697,6 +697,32 @@ function submitTest() {
     const tabStr = state.tabSwitchCount > 0 ? ` - Rời tab: ${state.tabSwitchCount} lần` : ` - Rời tab: 0 lần`;
     if (!state.isTeacher) {
         sendToGoogleForm(getReportingIdentity(), `[${cfg.shortName}] Nộp bài thi (${state.testMode}) - Điểm: ${scoreStr}${tabStr}`);
+        if (window.VstepAccessTracker) {
+            const modeLabel = state.testMode === 'listening' ? 'Chỉ Nghe' : (state.testMode === 'reading' ? 'Chỉ Đọc' : 'Full Test');
+            const resLabel = state.testMode === 'listening'
+                ? `Nghe: ${results.listeningScore}/495 (${results.listeningCorrect}/100 câu)`
+                : (state.testMode === 'reading'
+                    ? `Đọc: ${results.readingScore}/495 (${results.readingCorrect}/100 câu)`
+                    : `Tổng: ${results.totalScore}/990 (L: ${results.listeningScore} • R: ${results.readingScore})`);
+            const detailLines = [
+                `Bài thi: ${cfg.shortName} (${cfg.title}) – Hình thức: ${modeLabel}`,
+                state.testMode !== 'reading' ? `• Listening: ${results.listeningCorrect}/100 câu → ${results.listeningScore}/495 điểm` : null,
+                state.testMode !== 'listening' ? `• Reading: ${results.readingCorrect}/100 câu → ${results.readingScore}/495 điểm` : null,
+                state.testMode === 'full' ? `• Tổng điểm quy đổi TOEIC: ${results.totalScore}/990` : null,
+                `• Số lần rời tab: ${state.tabSwitchCount || 0} lần`
+            ].filter(Boolean).join('\n');
+            try {
+                window.VstepAccessTracker.setContent(`${cfg.shortName} (${modeLabel})`);
+                window.VstepAccessTracker.setResult(resLabel);
+                window.VstepAccessTracker.submitWork({
+                    skillType: 'TOEIC PLACEMENT TEST',
+                    topic: `${cfg.shortName} (${modeLabel})`,
+                    result: resLabel,
+                    workText: detailLines
+                });
+                window.VstepAccessTracker.flush();
+            } catch (_) {}
+        }
     }
     
     showResults(results);
