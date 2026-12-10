@@ -8,8 +8,8 @@ const TEST_CONFIGS = {
     test01: {
         id: 'test01',
         shortName: 'PLACEMENT TEST 01',
-        title: 'ETS 2026 - TEST 01',
-        description: 'Đề thi chuẩn bộ ETS 2026 (Test 01) kèm đầy đủ 4 đoạn Directions gốc, Transcript Listening song ngữ Anh–Việt chuẩn 100% và Giải thích đáp án chi tiết 200 câu.',
+        title: 'ETS 2026 - TEST 01 (IIG CBT)',
+        description: 'Giao diện Thi Máy CBT chuẩn IIG cho bộ ETS 2026 (Test 01): tự đồng bộ Audio với từng câu hỏi Listening, chia đôi màn hình Part 6–7, cắm cờ câu phân vân, kèm Transcript song ngữ và Giải thích chi tiết 200 câu.',
         hasDetailedReview: true,
         listeningPdf: 'data/pdf/listening_test_01.pdf?v=20261209_v4',
         readingPdf: 'data/pdf/reading_test_01.pdf?v=20261209_v4',
