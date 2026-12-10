@@ -547,9 +547,16 @@
             blank.classList.add('is-answered');
             blank.textContent = `[${qid}: ${letter}]`;
         }
-        // Fill Part 5 inline blank with selected letter
+        // Fill Part 5 inline blank with selected option word
         const p5Blank = document.getElementById(`cbt-p5-blank-${qid}`);
-        if (p5Blank) p5Blank.textContent = `(${letter})`;
+        if (p5Blank) {
+            const q = getQuestionById(qid);
+            const idx = ['A', 'B', 'C', 'D'].indexOf(letter);
+            const rawOpt = (q && q.options && idx >= 0 && q.options[idx]) ? q.options[idx] : '';
+            const cleanOpt = rawOpt.replace(/^\([A-D]\)\s*/, '').trim();
+            p5Blank.textContent = cleanOpt || `(${letter})`;
+            p5Blank.classList.add('is-filled');
+        }
 
         updateSubmitCount();
         if (cbtState.navOpen) renderNavDrawer();
@@ -607,12 +614,20 @@
             else statusTag = `<span class="rev-status-badge wrong">✗ Sai (Chọn ${userAns} • Đúng ${correctAns})</span>`;
         }
 
-        // Format question text (for Part 5 highlight the ------- blank nicely; show Part 2 spoken question in Review Mode)
+        // Format question text (for Part 5 highlight the ------- blank cleanly with single underline; show Part 2 spoken question in Review Mode)
         let qTextHtml = '';
         if ((!hideOptionsText || isReview) && q.questionText) {
             if (q.part === 5) {
-                const filled = userAns ? `(${userAns})` : '_______';
-                qTextHtml = `<div class="cbt-q-text">${escapeHtml(q.questionText).replace(/[-_]{4,}/g, `<span class="cbt-q-blank-inline" id="cbt-p5-blank-${qid}">${filled}</span>`)}</div>`;
+                let filledHtml = '&nbsp;';
+                let filledCls = '';
+                if (userAns) {
+                    const ansIdx = ['A', 'B', 'C', 'D'].indexOf(userAns);
+                    const rawChosen = (q.options && ansIdx >= 0 && q.options[ansIdx]) ? q.options[ansIdx] : '';
+                    const cleanChosen = rawChosen.replace(/^\([A-D]\)\s*/, '').trim();
+                    filledHtml = escapeHtml(cleanChosen || `(${userAns})`);
+                    filledCls = ' is-filled';
+                }
+                qTextHtml = `<div class="cbt-q-text">${escapeHtml(q.questionText).replace(/[-_]{4,}/g, `<span class="cbt-q-blank-inline${filledCls}" id="cbt-p5-blank-${qid}">${filledHtml}</span>`)}</div>`;
             } else if (q.part !== 6) {
                 qTextHtml = `<div class="cbt-q-text">${escapeHtml(q.questionText)}</div>`;
             }
@@ -759,7 +774,7 @@
             const qid = screen.questionIds[0];
             html = `
                 <div class="cbt-stage-scroll">
-                    <div style="max-width:1040px; width:100%;">
+                    <div style="max-width:1240px; width:100%;">
                         ${revExtras}
                         <div class="cbt-part1-layout">
                             <div class="cbt-photo-frame">
@@ -776,7 +791,7 @@
             const qid = screen.questionIds[0];
             html = `
                 <div class="cbt-stage-scroll">
-                    <div style="max-width:760px; width:100%;">
+                    <div style="max-width:920px; width:100%;">
                         ${revExtras}
                         <div class="cbt-part2-card cat-frame-card" style="margin-left:auto; margin-right:auto; max-width:100%;">
                             <div class="cbt-part2-prompt">
@@ -822,7 +837,7 @@
             const qid = screen.questionIds[0];
             html = `
                 <div class="cbt-stage-scroll">
-                    <div class="cbt-single-col">
+                    <div class="cbt-single-col cbt-part5-col">
                         <div class="cbt-passage-instruction">
                             📖 Part 5: Incomplete Sentences — Chọn đáp án phù hợp nhất để hoàn thành câu.
                         </div>
