@@ -588,28 +588,82 @@
 }
 
 .cbt-blank {
-    display: inline-block;
-    padding: 0 9px;
-    margin: 0 2px;
-    border-radius: 6px;
-    background: #fef3c7;
+    display: inline;
+    padding: 2px 7px 3px;
+    margin: 0 3px;
+    border-radius: 7px;
+    background: #fffbeb;
     border: 1.5px solid #f59e0b;
     color: #92400e;
-    font-weight: 800;
-    font-size: 0.92em;
+    font-weight: 700;
+    font-size: 0.94em;
     cursor: pointer;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: all 0.18s ease;
+}
+
+.cbt-blank:hover {
+    background: #fef3c7;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+.cbt-blank-num {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 0.82em;
+    font-weight: 800;
+    line-height: 1.45;
+    margin-right: 6px;
+    vertical-align: 1px;
+}
+
+.cbt-blank-slot {
+    display: inline-block;
+    min-width: 74px;
+    border-bottom: 2px solid #d97706;
+    line-height: 1.1;
+    vertical-align: baseline;
+}
+
+.cbt-blank-fill {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
 }
 
 .cbt-blank.is-answered {
-    background: #dbeafe;
+    background: #eff6ff;
     border-color: #3b82f6;
     color: #1e40af;
 }
 
+.cbt-blank.is-answered .cbt-blank-num {
+    background: #3b82f6;
+}
+
+.cbt-blank.is-correct {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+}
+
+.cbt-blank.is-correct .cbt-blank-num {
+    background: #10b981;
+}
+
 .cbt-blank.is-wrong {
-    background: #ffe4e6;
+    background: #fff1f2;
     border-color: #f43f5e;
-    color: #be123c;
+    color: #9f1239;
+}
+
+.cbt-blank.is-wrong .cbt-blank-num {
+    background: #f43f5e;
 }
 
 .cbt-ins-marker {
@@ -1109,8 +1163,10 @@ body.dark-theme .cbt-flag-btn { background: #1e293b; border-color: #475569; colo
 body.dark-theme .cbt-flag-btn.flagged { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
 body.dark-theme .cbt-doc-tab { background: #1e293b; border-color: #475569; color: #cbd5e1; }
 body.dark-theme .cbt-passage-instruction { background: rgba(99, 102, 241, 0.2); border-color: rgba(129, 140, 248, 0.35); color: #c7d2fe; }
-body.dark-theme .cbt-blank { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fde68a; }
-body.dark-theme .cbt-blank.is-answered { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #a7f3d0; }
+body.dark-theme .cbt-blank { background: rgba(245, 158, 11, 0.16); border-color: #f59e0b; color: #fde68a; }
+body.dark-theme .cbt-blank-slot { border-bottom-color: #fbbf24; }
+body.dark-theme .cbt-blank.is-answered { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; color: #bfdbfe; }
+body.dark-theme .cbt-blank.is-correct { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #a7f3d0; }
 body.dark-theme .cbt-blank.is-wrong { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; color: #fecdd3; }
 body.dark-theme .cbt-q-blank-inline { border-bottom-color: #60a5fa; color: #93c5fd; }
 body.dark-theme .cbt-q-blank-inline.is-filled { background: rgba(59, 130, 246, 0.22); }

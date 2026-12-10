@@ -530,6 +530,42 @@
         renderCurrentScreen();
     }
 
+    function getCleanOptionText(qid, letter) {
+        const q = getQuestionById(qid);
+        const idx = ['A', 'B', 'C', 'D'].indexOf(letter);
+        const raw = (q && q.options && idx >= 0 && q.options[idx]) ? q.options[idx] : '';
+        return raw.replace(/^\([A-D]\)\s*/, '').trim();
+    }
+
+    function renderPart6Blank(blank, qid) {
+        if (!blank) return;
+        const userAns = state.answers[qid];
+        const nextTxt = (blank.nextSibling && blank.nextSibling.nodeValue) ? blank.nextSibling.nodeValue : '';
+        const stripDupDot = txt => (nextTxt.startsWith('.') && txt.endsWith('.')) ? txt.slice(0, -1) : txt;
+
+        blank.classList.remove('is-answered', 'is-correct', 'is-wrong');
+
+        if (cbtState.phase === 'review') {
+            const q = getQuestionById(qid);
+            const correctAns = q ? q.answer : '';
+            const correctText = stripDupDot(getCleanOptionText(qid, correctAns) || `(${correctAns})`);
+            if (userAns && userAns === correctAns) {
+                blank.classList.add('is-correct');
+                blank.innerHTML = `<span class="cbt-blank-num">${qid} ✓</span><span class="cbt-blank-fill">${escapeHtml(correctText)}</span>`;
+            } else {
+                blank.classList.add('is-wrong');
+                const badge = userAns ? `${qid} ✗ ${userAns}→${correctAns}` : `${qid} → ${correctAns}`;
+                blank.innerHTML = `<span class="cbt-blank-num">${badge}</span><span class="cbt-blank-fill">${escapeHtml(correctText)}</span>`;
+            }
+        } else if (userAns) {
+            const chosenText = stripDupDot(getCleanOptionText(qid, userAns) || `(${userAns})`);
+            blank.classList.add('is-answered');
+            blank.innerHTML = `<span class="cbt-blank-num">${qid}</span><span class="cbt-blank-fill">${escapeHtml(chosenText)}</span>`;
+        } else {
+            blank.innerHTML = `<span class="cbt-blank-num">${qid}</span><span class="cbt-blank-slot">&nbsp;</span>`;
+        }
+    }
+
     function selectCbtOption(qid, letter) {
         if (cbtState.phase === 'review') return;
         state.answers[qid] = letter;
@@ -541,19 +577,15 @@
                 btn.classList.toggle('selected', btn.dataset.opt === letter);
             });
         }
-        // Highlight Part 6 blank badge in left passage
+        // Fill Part 6 blank slot in left passage with chosen word/sentence
         const blank = document.querySelector(`.cbt-blank[data-qid="${qid}"]`);
         if (blank) {
-            blank.classList.add('is-answered');
-            blank.textContent = `[${qid}: ${letter}]`;
+            renderPart6Blank(blank, qid);
         }
         // Fill Part 5 inline blank with selected option word
         const p5Blank = document.getElementById(`cbt-p5-blank-${qid}`);
         if (p5Blank) {
-            const q = getQuestionById(qid);
-            const idx = ['A', 'B', 'C', 'D'].indexOf(letter);
-            const rawOpt = (q && q.options && idx >= 0 && q.options[idx]) ? q.options[idx] : '';
-            const cleanOpt = rawOpt.replace(/^\([A-D]\)\s*/, '').trim();
+            const cleanOpt = getCleanOptionText(qid, letter);
             p5Blank.textContent = cleanOpt || `(${letter})`;
             p5Blank.classList.add('is-filled');
         }
@@ -882,29 +914,12 @@
 
         stage.innerHTML = html;
 
-        // Sync Part 6 already-answered / review-graded blank badges in left passage
+        // Render Part 6 blank slots (number badge + visible underline space, or filled answer)
         if (screen.type === 'part6') {
             screen.questionIds.forEach(qid => {
                 const blank = stage.querySelector(`.cbt-blank[data-qid="${qid}"]`);
                 if (blank) {
-                    const userAns = state.answers[qid];
-                    if (cbtState.phase === 'review') {
-                        const q = getQuestionById(qid);
-                        const correctAns = q ? q.answer : '';
-                        if (userAns && userAns === correctAns) {
-                            blank.classList.add('is-answered');
-                            blank.textContent = `[${qid}: ✓ ${correctAns}]`;
-                        } else if (userAns) {
-                            blank.classList.add('is-wrong');
-                            blank.textContent = `[${qid}: ✗ ${userAns} → ${correctAns}]`;
-                        } else {
-                            blank.classList.add('is-wrong');
-                            blank.textContent = `[${qid}: – → ${correctAns}]`;
-                        }
-                    } else if (userAns) {
-                        blank.classList.add('is-answered');
-                        blank.textContent = `[${qid}: ${userAns}]`;
-                    }
+                    renderPart6Blank(blank, qid);
                     blank.addEventListener('click', () => {
                         const card = document.getElementById(`cbt-qcard-${qid}`);
                         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
