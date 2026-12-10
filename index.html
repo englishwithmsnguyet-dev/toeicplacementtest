@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TOEIC PLACEMENT TEST</title>
+    <title>PHÒNG THI THỬ TOEIC - Miss Nguyet</title>
     <!-- Change font to Roboto Serif Light -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261209_cbt_v1">
+    <link rel="stylesheet" href="css/style.css?v=20261210_t3_v1">
     <link rel="stylesheet" href="css/cbt.css?v=20261210_cbt_v3">
     <link rel="stylesheet" href="flower_garden.css">
 </head>
@@ -28,7 +28,7 @@
             <div class="login-brand-tag">
                 <i class="fa-solid fa-graduation-cap"></i> Welcome to Miss Nguyet's Class!
             </div>
-            <div class="login-course-title">TOEIC PLACEMENT TEST (200 CÂU • 120 PHÚT)</div>
+            <div class="login-course-title">PHÒNG THI THỬ TOEIC (200 CÂU • 120 PHÚT)</div>
             <h1 class="login-title-custom">NHẬP THÔNG TIN<br/>ĐỂ BẮT ĐẦU THI 🚀</h1>
 
             <form id="login-form" novalidate>
@@ -91,7 +91,7 @@
                         </div>
                         <div class="sidebar-brand-info">
                             <div class="sidebar-brand-name">MISS NGUYET</div>
-                            <div class="sidebar-brand-badge">TOEIC PLACEMENT</div>
+                            <div class="sidebar-brand-badge">PHÒNG THI THỬ TOEIC</div>
                         </div>
                     </a>
                     <button type="button" class="sidebar-close-btn" onclick="toggleAppSidebar(false)" title="Thu gọn menu">✕</button>
@@ -120,6 +120,13 @@
                             <span class="nav-item-title">TEST 02</span>
                         </span>
                     </button>
+
+                    <button type="button" class="sidebar-nav-item" id="nav-test03" onclick="navigateSidebar('test03')">
+                        <span class="nav-item-icon"><i class="fa-solid fa-file-circle-plus"></i></span>
+                        <span class="nav-item-text">
+                            <span class="nav-item-title">TEST 03</span>
+                        </span>
+                    </button>
                 </nav>
 
                 <div class="app-sidebar-footer">
@@ -141,7 +148,7 @@
                             <span id="display-name" class="value"></span>
                         </div>
                         <div id="active-test-badge" class="test-badge" style="display: none;">
-                            📝 <span id="active-test-name">PLACEMENT TEST 01</span>
+                            📝 <span id="active-test-name">TEST 01</span>
                         </div>
                         <div id="tab-warning-badge" class="tab-badge" style="display: none;">
                             ⚠️ Rời tab: <span id="tab-badge-count">0</span>
@@ -171,10 +178,10 @@
                         <!-- 1. TRANG CHỦ: Hướng dẫn thi & Cách quy đổi điểm TOEIC -->
                         <div id="home-section" class="content-section active">
                             <div class="home-content">
-                                <h2 class="home-hero-title">🐾 Hướng Dẫn Thi Thử &amp; Quy Đổi Điểm TOEIC</h2>
+                                <h2 class="home-hero-title">🐾 Phòng Thi Thử TOEIC — Hướng Dẫn &amp; Quy Đổi Điểm</h2>
                                 <div class="instructions-card cat-frame-card">
                                     <h3 class="instructions-heading">✨ Cấu trúc bài thi TOEIC chuẩn quốc tế</h3>
-                                    <p class="instructions-intro">Bài thi TOEIC Placement Test mô phỏng kỳ thi thực tế của ETS, gồm 2 kỹ năng chính với tổng cộng <strong>200 câu hỏi</strong>, tổng thời gian làm bài <strong>120 phút</strong>.</p>
+                                    <p class="instructions-intro"><strong>Phòng Thi Thử TOEIC</strong> mô phỏng kỳ thi máy thực tế chuẩn IIG/ETS, gồm 2 kỹ năng chính với tổng cộng <strong>200 câu hỏi</strong>, tổng thời gian làm bài <strong>120 phút</strong>.</p>
                                     <div class="test-rule-notice">
                                         <strong>⚠️ Lưu ý quy chế thi:</strong> Hệ thống tự động phát hiện và ghi nhận số lần chuyển tab hoặc thu nhỏ trình duyệt khi đang làm bài. Audio Listening chỉ phát <strong>1 lần duy nhất</strong> trong lúc thi (sẽ mở khóa tua lại ở chế độ Xem Lại Bài Thi).
                                     </div>
@@ -293,6 +300,10 @@
                                     </button>
                                     <button type="button" class="quick-test-cta cta-t2" onclick="navigateSidebar('test02')">
                                         <span>🖥️ Chuyển sang <strong>TEST 02</strong> (Thi máy CBT chuẩn IIG)</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                    <button type="button" class="quick-test-cta cta-t3" onclick="navigateSidebar('test03')">
+                                        <span>🖥️ Chuyển sang <strong>TEST 03</strong> (Thi máy CBT chuẩn IIG)</span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </button>
                                 </div>
@@ -422,37 +433,53 @@
             </div>
         </div>
     </div>
-    <!-- Result Modal -->
+    <!-- Result & Weakness Diagnosis Modal -->
     <div id="result-modal" class="modal">
-        <div class="modal-content glass-panel">
-            <h2>Kết Quả Bài Thi</h2>
-            <div class="result-details">
-                <p>Thí sinh: <strong id="res-student-name"></strong></p>
-                <p style="margin-top: 6px; color: var(--text-muted); font-size: 14px;">Đề thi: <strong id="res-test-name" style="color: #4361ee;"></strong></p>
-                <div class="score-grid">
-                    <div class="score-box">
-                        <h3>Listening</h3>
-                        <p class="correct-count">Số câu đúng: <span id="res-l-correct"></span></p>
-                        <p class="score">Điểm: <span id="res-l-score" class="highlight"></span></p>
-                    </div>
-                    <div class="score-box">
-                        <h3>Reading</h3>
-                        <p class="correct-count">Số câu đúng: <span id="res-r-correct"></span></p>
-                        <p class="score">Điểm: <span id="res-r-score" class="highlight"></span></p>
+        <div class="modal-content result-report-modal glass-panel">
+            <div class="result-report-scroll" id="result-report-printable">
+                <div class="res-report-header">
+                    <div class="res-brand-pill">🐾 ENGLISH WITH MISS NGUYET • PHÒNG THI THỬ TOEIC</div>
+                    <h2>📊 PHIẾU BÁO CÁO KẾT QUẢ &amp; CHẨN ĐOÁN</h2>
+                    <div class="res-meta-row">
+                        <span>👤 Thí sinh: <strong id="res-student-name"></strong></span>
+                        <span>📝 Đề thi: <strong id="res-test-name" style="color: #4361ee;"></strong></span>
+                        <span id="res-date-wrap">📅 Ngày thi: <strong id="res-date"></strong></span>
                     </div>
                 </div>
-                <div class="total-score">
-                    <h3>Tổng Điểm</h3>
-                    <p class="score highlight" id="res-total"></p>
-                </div>
-                <div id="res-tab-switches" class="result-tab-switches" style="display: none;">
-                    ⚠️ Số lần rời màn hình thi: <strong id="res-tab-count">0</strong> lần
+
+                <div class="result-details">
+                    <div class="score-grid">
+                        <div class="score-box score-box-lc">
+                            <h3>🎧 Listening</h3>
+                            <p class="correct-count">Số câu đúng: <span id="res-l-correct"></span></p>
+                            <p class="score">Điểm: <span id="res-l-score" class="highlight"></span><span class="score-denom">/495</span></p>
+                        </div>
+                        <div class="score-box score-box-rc">
+                            <h3>📖 Reading</h3>
+                            <p class="correct-count">Số câu đúng: <span id="res-r-correct"></span></p>
+                            <p class="score">Điểm: <span id="res-r-score" class="highlight"></span><span class="score-denom">/495</span></p>
+                        </div>
+                        <div class="score-box score-box-total total-score">
+                            <h3>🏆 Tổng Điểm</h3>
+                            <p class="score highlight" id="res-total"></p>
+                            <div class="res-cefr-badge" id="res-cefr-badge"></div>
+                        </div>
+                    </div>
+
+                    <div id="res-tab-switches" class="result-tab-switches" style="display: none;">
+                        ⚠️ Số lần rời màn hình thi: <strong id="res-tab-count">0</strong> lần
+                    </div>
+
+                    <!-- Detailed Part 1-7 Breakdown & Personalized Weakness Diagnosis -->
+                    <div id="res-diagnosis-container" class="res-diagnosis-container"></div>
                 </div>
             </div>
-            <div class="modal-actions">
-                <button id="btn-review-test" class="btn btn-primary">Xem Lại Bài Thi</button>
-                <button id="btn-restart" class="btn btn-secondary">Thi Lại</button>
-                <button id="btn-go-home" class="btn btn-secondary">Về Trang Chủ</button>
+
+            <div class="modal-actions res-modal-actions">
+                <button id="btn-review-test" class="btn btn-primary">📖 Xem Lại Bài Thi &amp; Giải Chi Tiết</button>
+                <button id="btn-print-report" type="button" class="btn btn-secondary" onclick="window.print()">🖨️ In / Lưu Phiếu</button>
+                <button id="btn-restart" class="btn btn-secondary">🔄 Thi Lại</button>
+                <button id="btn-go-home" class="btn btn-secondary">🏠 Trang Chủ</button>
             </div>
         </div>
     </div>
@@ -479,7 +506,9 @@
     <script src="data/test01_cbt.js?v=20261210_t1_cbt_v1"></script>
     <script src="data/test02.js?v=20261209_v2"></script>
     <script src="data/test02_cbt.js?v=20261209_cbt_v1"></script>
-    <script src="js/app.js?v=20261210_t1_cbt_v1"></script>
+    <script src="data/test03.js?v=20261210_t3_v1"></script>
+    <script src="data/test03_cbt.js?v=20261210_t3_v1"></script>
+    <script src="js/app.js?v=20261210_t3_v1"></script>
     <script src="js/cbt.js?v=20261210_cbt_v3"></script>
     
     <!-- Signature -->
@@ -489,6 +518,6 @@
     <!-- Flower Garden for TOEIC -->
     <script src="flower_definitions.js"></script>
     <script src="flower_garden.js"></script>
-    <script src="vstep_access_tracker.js?v=20261209_live14" data-site-id="toeicplacementtest" data-site-name="TOEIC PLACEMENT TEST"></script>
+    <script src="vstep_access_tracker.js?v=20261209_live14" data-site-id="toeicplacementtest" data-site-name="PHÒNG THI THỬ TOEIC"></script>
 </body>
 </html>

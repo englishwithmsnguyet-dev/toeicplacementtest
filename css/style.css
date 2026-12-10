@@ -3713,7 +3713,7 @@ body.dark-theme .tr-opt-tag { color: #7dd3fc; }
 /* Quick Test CTA Shortcuts at Bottom of Home */
 .home-quick-tests {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 14px;
     margin-top: 20px;
 }
@@ -3750,6 +3750,11 @@ body.dark-theme .tr-opt-tag { color: #7dd3fc; }
 .quick-test-cta.cta-t2 {
     background: linear-gradient(135deg, #7c3aed, #ec4899);
     box-shadow: 0 8px 20px -5px rgba(236, 72, 153, 0.4);
+}
+
+.quick-test-cta.cta-t3 {
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    box-shadow: 0 8px 20px -5px rgba(14, 165, 233, 0.4);
 }
 
 .quick-test-cta:hover {
@@ -3915,4 +3920,488 @@ body.dark-theme .lobby-feature-badge {
     background: rgba(16, 185, 129, 0.18);
     border-color: rgba(52, 211, 153, 0.45);
     color: #6ee7b7;
+}
+
+/* ==========================================================================
+   DIAGNOSTIC SCORE REPORT & WEAKNESS ANALYSIS MODAL (BÁO CÁO & CHẨN ĐOÁN)
+   ========================================================================== */
+#result-modal .modal-content.result-report-modal {
+    max-width: 880px !important;
+    width: 94% !important;
+    max-height: 90vh !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    text-align: left !important;
+}
+
+.result-report-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 28px 18px;
+    border-radius: 20px 20px 0 0;
+}
+
+.res-report-header {
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1.5px dashed #bae6fd;
+    margin-bottom: 18px;
+}
+
+.res-brand-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #4338ca;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.res-report-header h2 {
+    font-size: 22px !important;
+    margin-bottom: 10px !important;
+    color: #1e1b4b !important;
+}
+
+.res-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 22px;
+    font-size: 13.8px;
+    color: #475569;
+}
+
+#result-modal .score-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+    gap: 14px !important;
+    margin: 0 0 16px !important;
+}
+
+#result-modal .score-box {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1.5px solid #dbeafe !important;
+    border-radius: 16px !important;
+    padding: 15px 14px !important;
+    box-shadow: 0 4px 14px -4px rgba(67, 97, 238, 0.1);
+}
+
+#result-modal .score-box.score-box-total {
+    background: linear-gradient(135deg, #eef2ff, #fdf2f8) !important;
+    border-color: #c7d2fe !important;
+}
+
+#result-modal .score-box h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+}
+
+#result-modal .score-box .correct-count {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+#result-modal .score-box .score {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+#result-modal .score-box .highlight {
+    font-size: 26px !important;
+    font-weight: 800;
+    color: #4361ee;
+}
+
+#result-modal .score-denom {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+.res-cefr-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+}
+.res-cefr-badge.lvl-c1,
+.res-cefr-badge.lvl-b2 { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+.res-cefr-badge.lvl-b1p,
+.res-cefr-badge.lvl-b1 { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+.res-cefr-badge.lvl-a2 { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+.res-cefr-badge.lvl-a1 { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+
+/* Summary Strip */
+.diag-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 640px) {
+    .diag-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.diag-sum-item {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.diag-sum-item span {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.diag-sum-item strong {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* Diagnostic Sections */
+.diag-section {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid #dbeafe;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+}
+
+.diag-section-diagnosis {
+    border-color: #fbcfe8;
+    background: linear-gradient(180deg, #ffffff 0%, #fff7fb 100%);
+}
+
+.diag-section-plan {
+    border-color: #a7f3d0;
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+}
+
+.diag-sec-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 12px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Part 1-7 Progress Rows */
+.diag-parts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.diag-part-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.diag-part-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+}
+
+.diag-part-name {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.diag-part-nums {
+    color: #475569;
+    font-size: 13px;
+}
+
+.diag-skip-tag {
+    color: #d97706;
+    font-style: normal;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.diag-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.diag-bar-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.diag-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+}
+
+.diag-bar-fill.status-good { background: linear-gradient(90deg, #10b981, #34d399); }
+.diag-bar-fill.status-ok   { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.diag-bar-fill.status-warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.diag-bar-fill.status-weak { background: linear-gradient(90deg, #ef4444, #f43f5e); }
+
+.diag-status-pill {
+    min-width: 86px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+
+.diag-status-pill.status-good { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.diag-status-pill.status-ok   { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.diag-status-pill.status-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.diag-status-pill.status-weak { background: #fff1f2; color: #dc2626; border: 1px solid #fecdd3; }
+
+/* Strengths & Weaknesses Chips/Cards */
+.diag-strength-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.diag-sub-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.diag-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+}
+
+.diag-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.diag-chip.chip-good { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+.diag-chip.chip-weak { background: #fff1f2; color: #be123c; border: 1px solid #fda4af; }
+
+.diag-empty-note {
+    font-size: 13px;
+    color: #64748b;
+    font-style: italic;
+}
+
+.diag-weak-block {
+    margin-bottom: 14px;
+}
+
+.diag-weak-item {
+    background: #ffffff;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid #f43f5e;
+    border-radius: 11px;
+    padding: 10px 13px;
+    margin-bottom: 8px;
+}
+
+.diag-weak-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+}
+
+.diag-weak-score {
+    font-size: 13px;
+    color: #be123c;
+}
+
+.diag-weak-tip {
+    font-size: 13.2px;
+    line-height: 1.55;
+    color: #334155;
+    margin: 0;
+}
+
+.diag-skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 720px) {
+    .diag-skills-grid { grid-template-columns: 1fr; }
+}
+
+.diag-skill-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #6366f1;
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.diag-skill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.diag-skill-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e1b4b;
+}
+
+.diag-skill-err {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #dc2626;
+    background: #fff1f2;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.diag-skill-advice {
+    font-size: 12.8px;
+    line-height: 1.5;
+    color: #475569;
+}
+
+.diag-skill-qids {
+    font-size: 12px;
+    color: #4338ca;
+    background: #eef2ff;
+    padding: 4px 8px;
+    border-radius: 7px;
+}
+
+.diag-all-good {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.diag-action-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #1e293b;
+}
+
+.res-modal-actions {
+    padding: 14px 24px 18px;
+    border-top: 1.5px solid #dbeafe;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 0 0 20px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Dark Mode Parity for Diagnostic Score Report */
+body.dark-theme .res-report-header { border-bottom-color: rgba(56, 189, 248, 0.3); }
+body.dark-theme .res-report-header h2 { color: #f8fafc !important; }
+body.dark-theme .res-brand-pill { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.45); }
+body.dark-theme .res-meta-row { color: #cbd5e1; }
+body.dark-theme #result-modal .score-box { background: rgba(15, 23, 42, 0.85) !important; border-color: rgba(56, 189, 248, 0.25) !important; }
+body.dark-theme #result-modal .score-box.score-box-total { background: linear-gradient(135deg, rgba(67, 97, 238, 0.22), rgba(236, 72, 153, 0.16)) !important; }
+body.dark-theme #result-modal .score-box h3,
+body.dark-theme #result-modal .score-box .correct-count,
+body.dark-theme #result-modal .score-denom { color: #94a3b8; }
+body.dark-theme #result-modal .score-box .score { color: #f8fafc; }
+body.dark-theme #result-modal .score-box .highlight { color: #7dd3fc; }
+body.dark-theme .diag-sum-item,
+body.dark-theme .diag-section,
+body.dark-theme .diag-weak-item,
+body.dark-theme .diag-skill-card {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border-color: rgba(56, 189, 248, 0.22) !important;
+    color: #e2e8f0;
+}
+body.dark-theme .diag-sec-title,
+body.dark-theme .diag-part-name,
+body.dark-theme .diag-sub-label,
+body.dark-theme .diag-skill-name,
+body.dark-theme .diag-action-list { color: #f1f5f9; }
+body.dark-theme .diag-sec-title { border-bottom-color: rgba(255, 255, 255, 0.1); }
+body.dark-theme .diag-part-nums,
+body.dark-theme .diag-weak-tip,
+body.dark-theme .diag-skill-advice { color: #cbd5e1; }
+body.dark-theme .diag-bar-track { background: #334155; }
+body.dark-theme .diag-skill-qids { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; }
+body.dark-theme .res-modal-actions { background: #0f172a; border-top-color: rgba(56, 189, 248, 0.25); }
+
+/* Clean Printable Report */
+@media print {
+    body * { visibility: hidden !important; }
+    #result-modal, #result-modal * { visibility: visible !important; }
+    #result-modal {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        display: block !important;
+    }
+    #result-modal .modal-content.result-report-modal {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+    }
+    .result-report-scroll { overflow: visible !important; padding: 10px !important; }
+    .res-modal-actions { display: none !important; }
 }

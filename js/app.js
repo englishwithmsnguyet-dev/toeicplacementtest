@@ -7,7 +7,7 @@ const REQUIRED_PASSWORD = 'STUDYHARD';
 const TEST_CONFIGS = {
     test01: {
         id: 'test01',
-        shortName: 'PLACEMENT TEST 01',
+        shortName: 'TEST 01',
         title: 'ETS 2026 - TEST 01 (IIG CBT)',
         description: 'Giao diện Thi Máy CBT chuẩn IIG cho bộ ETS 2026 (Test 01): tự đồng bộ Audio với từng câu hỏi Listening, chia đôi màn hình Part 6–7, cắm cờ câu phân vân, kèm Transcript song ngữ và Giải thích chi tiết 200 câu.',
         hasDetailedReview: true,
@@ -18,13 +18,24 @@ const TEST_CONFIGS = {
     },
     test02: {
         id: 'test02',
-        shortName: 'PLACEMENT TEST 02',
+        shortName: 'TEST 02',
         title: 'ETS 2026 - TEST 02 (IIG CBT)',
         description: 'Giao diện Thi Máy CBT chuẩn IIG cho bộ ETS 2026 (Test 02): tự đồng bộ Audio với từng câu hỏi Listening, chia đôi màn hình Part 6–7, cắm cờ câu phân vân, kèm Transcript song ngữ và Giải thích chi tiết 200 câu.',
         hasDetailedReview: true,
         listeningPdf: 'data/pdf/listening_test_02.pdf',
         readingPdf: 'data/pdf/reading_test_02.pdf',
         audioSrc: 'media/LISTENING TEST 02.mp3?v=20261209_v3',
+        fallbackAudioSrc: null
+    },
+    test03: {
+        id: 'test03',
+        shortName: 'TEST 03',
+        title: 'ETS 2026 - TEST 03 (IIG CBT)',
+        description: 'Giao diện Thi Máy CBT chuẩn IIG cho bộ ETS 2026 (Test 03): tự đồng bộ Audio với từng câu hỏi Listening, chia đôi màn hình Part 6–7, cắm cờ câu phân vân, kèm Transcript song ngữ và Giải thích chi tiết 200 câu.',
+        hasDetailedReview: true,
+        listeningPdf: 'data/pdf/listening_test_03.pdf',
+        readingPdf: 'data/pdf/reading_test_03.pdf',
+        audioSrc: 'media/LISTENING TEST 03.mp3',
         fallbackAudioSrc: null
     }
 };
@@ -199,9 +210,9 @@ function init() {
             const timeRemaining = formatTimeRemaining(state.timeLeft);
             const cfg = getCurrentTestConfig();
             sendToGoogleForm(getReportingIdentity(), `[${cfg.shortName}] CẢNH BÁO: Rời tab làm bài lần thứ ${state.tabSwitchCount} (Thời gian còn: ${timeRemaining})`);
-            document.title = `⚠️ CẢNH BÁO: RỜI TAB LẦN ${state.tabSwitchCount}! - TOEIC TEST`;
+            document.title = `⚠️ CẢNH BÁO: RỜI TAB LẦN ${state.tabSwitchCount}! - PHÒNG THI THỬ TOEIC`;
         } else {
-            document.title = 'TOEIC PLACEMENT TEST';
+            document.title = 'PHÒNG THI THỬ TOEIC - Miss Nguyet';
             if (state.tabSwitchCount > 0) {
                 showTabWarningModal();
             }
@@ -358,7 +369,7 @@ function resetActiveTestSession() {
     state.currentReviewQId = null;
     state.reviewFilter = 'all';
     updateTabBadge();
-    document.title = 'TOEIC PLACEMENT TEST';
+    document.title = 'PHÒNG THI THỬ TOEIC - Miss Nguyet';
     clearInterval(state.timerInterval);
 
     if (audio) {
@@ -729,18 +740,27 @@ function submitTest() {
                 : (state.testMode === 'reading'
                     ? `Đọc: ${results.readingScore}/495 (${results.readingCorrect}/100 câu)`
                     : `Tổng: ${results.totalScore}/990 (L: ${results.listeningScore} • R: ${results.readingScore})`);
+            const diag = analyzeTestDiagnosis(results);
+            const weakPartSummary = diag.weakParts.length
+                ? `• Điểm yếu theo Part: ${diag.weakParts.map(p => `${p.shortName} (${p.correct}/${p.total} - ${p.pct}%)`).join(', ')}`
+                : '• Điểm yếu theo Part: Không có Part nào dưới 70%';
+            const weakSkillSummary = diag.weakSkills.length
+                ? `• Kỹ năng cần khắc phục: ${diag.weakSkills.slice(0, 3).map(s => `${s.label} (${s.wrongCount} câu)`).join('; ')}`
+                : null;
             const detailLines = [
                 `Bài thi: ${cfg.shortName} (${cfg.title}) – Hình thức: ${modeLabel}`,
                 state.testMode !== 'reading' ? `• Listening: ${results.listeningCorrect}/100 câu → ${results.listeningScore}/495 điểm` : null,
                 state.testMode !== 'listening' ? `• Reading: ${results.readingCorrect}/100 câu → ${results.readingScore}/495 điểm` : null,
-                state.testMode === 'full' ? `• Tổng điểm quy đổi TOEIC: ${results.totalScore}/990` : null,
+                state.testMode === 'full' ? `• Tổng điểm quy đổi TOEIC: ${results.totalScore}/990 (${diag.cefr.label})` : null,
+                weakPartSummary,
+                weakSkillSummary,
                 `• Số lần rời tab: ${state.tabSwitchCount || 0} lần`
             ].filter(Boolean).join('\n');
             try {
                 window.VstepAccessTracker.setContent(`${cfg.shortName} (${modeLabel})`);
                 window.VstepAccessTracker.setResult(resLabel);
                 window.VstepAccessTracker.submitWork({
-                    skillType: 'TOEIC PLACEMENT TEST',
+                    skillType: 'PHÒNG THI THỬ TOEIC',
                     topic: `${cfg.shortName} (${modeLabel})`,
                     result: resLabel,
                     workText: detailLines
@@ -808,6 +828,250 @@ function convertReadingScore(correct) {
     return Math.floor(correct * 495 / 100 / 5) * 5; // Simplified conversion
 }
 
+function getCefrLevel(score, mode) {
+    const equiv = mode === 'full' ? score : score * 2;
+    if (equiv >= 905) return { code: 'C1', label: 'Xuất sắc (C1)', cls: 'lvl-c1', desc: 'Làm chủ tốt tiếng Anh học thuật & thương mại quốc tế.' };
+    if (equiv >= 785) return { code: 'B2', label: 'Giỏi (B2)', cls: 'lvl-b2', desc: 'Sử dụng tiếng Anh thành thạo trong môi trường làm việc quốc tế.' };
+    if (equiv >= 605) return { code: 'B1+', label: 'Khá (B1+ / B2-)', cls: 'lvl-b1p', desc: 'Nắm vững hội thoại & tài liệu văn phòng; chỉ cần tối ưu tốc độ & câu suy luận.' };
+    if (equiv >= 405) return { code: 'B1', label: 'Trung cấp (B1)', cls: 'lvl-b1', desc: 'Đạt nền tảng chuẩn đầu ra phổ biến; cần tăng vốn từ & độ chính xác ở Part 3–7.' };
+    if (equiv >= 255) return { code: 'A2', label: 'Sơ cấp (A2)', cls: 'lvl-a2', desc: 'Hiểu câu ngắn quen thuộc; cần củng cố phản xạ nghe Part 1–2 và ngữ pháp nền Part 5.' };
+    return { code: 'A1', label: 'Nền tảng (A1)', cls: 'lvl-a1', desc: 'Cần xây lại nền tảng từ vựng cơ bản, phát âm và cấu trúc câu đơn giản.' };
+}
+
+function analyzeTestDiagnosis(results) {
+    const mode = state.testMode || 'full';
+    const questions = (state.testData && state.testData.questions) || [];
+
+    const partDefs = [
+        { part: 1, shortName: 'Part 1', name: 'Part 1 • Mô tả tranh', section: 'listening', total: 6,
+          weakTip: 'Dễ bị bẫy từ đồng âm, hành động không xuất hiện trong tranh hoặc nhầm cấu trúc bị động (is being + V3 vs. has been + V3).' },
+        { part: 2, shortName: 'Part 2', name: 'Part 2 • Hỏi & Đáp', section: 'listening', total: 25,
+          weakTip: 'Chưa bắt nhanh từ để hỏi (Who/When/Where/Why/How) và dễ bị đánh lừa bởi câu trả lời gián tiếp hoặc từ lặp âm.' },
+        { part: 3, shortName: 'Part 3', name: 'Part 3 • Hội thoại', section: 'listening', total: 39,
+          weakTip: 'Chưa đọc kịp câu hỏi trước khi băng chạy hoặc chưa quen cách diễn đạt đồng nghĩa (paraphrase) giữa hội thoại và đáp án.' },
+        { part: 4, shortName: 'Part 4', name: 'Part 4 • Bài nói ngắn', section: 'listening', total: 30,
+          weakTip: 'Dễ mất dấu thông tin giữa bài độc thoại dài; cần luyện nắm từ khóa bối cảnh ở 2 câu đầu và bắt ý chính theo trình tự câu hỏi.' },
+        { part: 5, shortName: 'Part 5', name: 'Part 5 • Hoàn thành câu', section: 'reading', total: 30,
+          weakTip: 'Hổng kiến thức ngữ pháp trọng tâm (từ loại, thì, giới từ, liên từ) hoặc thiếu vốn từ vựng thương mại / cụm từ cố định.' },
+        { part: 6, shortName: 'Part 6', name: 'Part 6 • Điền đoạn văn', section: 'reading', total: 16,
+          weakTip: 'Chưa đọc liên kết câu trước – câu sau để chọn đúng từ nối, đại từ thay thế và câu điền cả câu (sentence insertion).' },
+        { part: 7, shortName: 'Part 7', name: 'Part 7 • Đọc hiểu', section: 'reading', total: 54,
+          weakTip: 'Tốc độ đọc quét (skimming/scanning) và kỹ năng đối chiếu thông tin chéo giữa 2–3 văn bản còn chậm, dễ hết giờ ở cuối đề.' }
+    ];
+
+    const activeParts = partDefs.filter(p => mode === 'full' || p.section === mode);
+    const partMap = {};
+    activeParts.forEach(p => {
+        partMap[p.part] = { ...p, correct: 0, wrong: 0, skipped: 0, wrongIds: [], skippedIds: [] };
+    });
+
+    const skillBuckets = {
+        lc_p2_indirect: { label: 'Nghe phản xạ & Câu trả lời gián tiếp (Part 2)', section: 'listening', total: 0, wrongIds: [], advice: 'Luyện nghe chép chính tả 10–15 câu Part 2/ngày và ôn nhóm câu trả lời gián tiếp ("I haven\'t decided yet", "Ask Mr. X...").' },
+        lc_graphic:     { label: 'Nghe kết hợp Hình ảnh / Biểu đồ (Part 3–4)', section: 'listening', total: 0, wrongIds: [], advice: 'Tận dụng 3 giây trước khi nghe để đọc tiêu đề bảng/cột và đối chiếu thông tin nghe được với cột còn lại trên hình.' },
+        lc_implied:     { label: 'Câu hỏi Hàm ý / Ý định người nói (Part 3–4)', section: 'listening', total: 0, wrongIds: [], advice: 'Nghe kỹ ngữ cảnh 1–2 câu ngay trước và sau câu trích dẫn trong ngoặc kép để hiểu mục đích thực sự của người nói.' },
+        rc_grammar:     { label: 'Ngữ pháp nền tảng (Từ loại, Thì, Giới từ, Liên từ)', section: 'reading', total: 0, wrongIds: [], advice: 'Hệ thống lại quy tắc nhận diện hậu tố từ loại (N/V/Adj/Adv), cụm giới từ phổ biến và mệnh đề quan hệ trong Part 5.' },
+        rc_vocab:       { label: 'Từ vựng ngữ cảnh & Collocation (Part 5–6)', section: 'reading', total: 0, wrongIds: [], advice: 'Học từ vựng theo cụm (verb + noun, adj + noun) từ chính các câu làm sai ở chế độ Xem lại thay vì học từ đơn lẻ.' },
+        rc_p6_sentence: { label: 'Câu điền cả câu vào đoạn văn (Part 6)', section: 'reading', total: 0, wrongIds: [], advice: 'Chú ý đại từ chỉ định (this, they, such...) và từ nối ở cả câu liền trước lẫn câu liền sau chỗ trống.' },
+        rc_p7_single:   { label: 'Đọc hiểu Đoạn đơn & Câu suy luận/NOT (Part 7)', section: 'reading', total: 0, wrongIds: [], advice: 'Đọc câu hỏi trước để khoanh vùng từ khóa, đặc biệt cẩn thận với câu hỏi phủ định NOT và paraphrase.' },
+        rc_p7_multi:    { label: 'Đọc hiểu Đoạn Kép & Ba — đối chiếu chéo (Q176–200)', section: 'reading', total: 0, wrongIds: [], advice: 'Khi gặp 2–3 văn bản (email + hóa đơn/lịch trình), chú ý các chi tiết liên kết như ngày tháng, tên người, mã đơn hàng, giá tiền.' }
+    };
+
+    let totalQuestions = 0, totalCorrect = 0, totalWrong = 0, totalSkipped = 0;
+
+    questions.forEach(q => {
+        if (mode === 'listening' && q.id > 100) return;
+        if (mode === 'reading' && q.id <= 100) return;
+        const pStat = partMap[q.part];
+        if (!pStat) return;
+
+        totalQuestions++;
+        const userAns = state.answers[q.id];
+        const isCorrect = !!(userAns && userAns === q.answer);
+        const isSkipped = !userAns;
+
+        if (isCorrect) {
+            pStat.correct++;
+            totalCorrect++;
+        } else if (isSkipped) {
+            pStat.skipped++;
+            pStat.skippedIds.push(q.id);
+            totalSkipped++;
+        } else {
+            pStat.wrong++;
+            pStat.wrongIds.push(q.id);
+            totalWrong++;
+        }
+
+        const expText = (q.explanation || '').toLowerCase();
+        const qText = (q.questionText || '').toLowerCase();
+        const bucketsHit = [];
+
+        if (q.part === 2) bucketsHit.push('lc_p2_indirect');
+        if ((q.part === 3 || q.part === 4) && (/look at the graphic/.test(qText) || /kết hợp hình ảnh/.test(expText))) {
+            bucketsHit.push('lc_graphic');
+        }
+        if ((q.part === 3 || q.part === 4) && (/mean when|imply when/.test(qText) || /hàm ý|ý định/.test(expText))) {
+            bucketsHit.push('lc_implied');
+        }
+        if (q.part === 5 || q.part === 6) {
+            const firstOpt = (q.options && q.options[0]) ? String(q.options[0]) : '';
+            if (q.part === 6 && firstOpt.trim().split(/\s+/).length >= 6) {
+                bucketsHit.push('rc_p6_sentence');
+            } else if (/từ vựng|nghĩa|collocation|vocabulary/.test(expText.slice(0, 220)) && !/ngữ pháp|từ loại|thì |giới từ|liên từ|đại từ/.test(expText.slice(0, 140))) {
+                bucketsHit.push('rc_vocab');
+            } else {
+                bucketsHit.push('rc_grammar');
+            }
+        }
+        if (q.part === 7) {
+            if (q.id >= 176) bucketsHit.push('rc_p7_multi');
+            else bucketsHit.push('rc_p7_single');
+        }
+
+        bucketsHit.forEach(key => {
+            skillBuckets[key].total++;
+            if (!isCorrect) skillBuckets[key].wrongIds.push(q.id);
+        });
+    });
+
+    const partStats = activeParts.map(p => {
+        const s = partMap[p.part];
+        const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+        const status = pct >= 80 ? 'good' : pct >= 65 ? 'ok' : pct >= 50 ? 'warn' : 'weak';
+        const statusLabel = pct >= 80 ? 'Tốt' : pct >= 65 ? 'Khá' : pct >= 50 ? 'Cần củng cố' : 'Điểm yếu';
+        return { ...s, pct, status, statusLabel };
+    });
+
+    const strongParts = partStats.filter(p => p.pct >= 75).sort((a, b) => b.pct - a.pct);
+    const weakParts = partStats.filter(p => p.pct < 70).sort((a, b) => a.pct - b.pct);
+
+    const weakSkills = Object.values(skillBuckets)
+        .filter(b => b.total > 0 && b.wrongIds.length > 0 && (b.wrongIds.length / b.total) >= 0.3)
+        .map(b => ({
+            ...b,
+            wrongCount: b.wrongIds.length,
+            errPct: Math.round((b.wrongIds.length / b.total) * 100)
+        }))
+        .sort((a, b) => b.wrongCount - a.wrongCount || b.errPct - a.errPct)
+        .slice(0, 4);
+
+    const actions = [];
+    if (totalSkipped >= 5) {
+        actions.push(`⏱️ <strong>Quản lý thời gian:</strong> Bạn bỏ trống <strong>${totalSkipped} câu</strong> chưa kịp làm. Trong thi TOEIC không trừ điểm câu sai — hãy phân bổ Part 5 tối đa 10 phút, Part 6 tối đa 8 phút để dành ít nhất 55 phút cho Part 7, và luôn tô kín phiếu trước khi hết giờ.`);
+    }
+    if (mode === 'full') {
+        const diff = results.listeningScore - results.readingScore;
+        if (diff >= 60) {
+            actions.push(`⚖️ <strong>Lệch kỹ năng (Đọc yếu hơn Nghe ${diff} điểm):</strong> Cần tập trung tăng tốc đọc hiểu và nắm chắc ngữ pháp Part 5–6 để kéo tổng điểm tăng nhanh nhất.`);
+        } else if (diff <= -60) {
+            actions.push(`⚖️ <strong>Lệch kỹ năng (Nghe yếu hơn Đọc ${Math.abs(diff)} điểm):</strong> Nền đọc hiểu của bạn tốt hơn nghe — hãy dành 20–30 phút/ngày nghe lại Transcript song ngữ ở chế độ <em>Xem Lại Bài Thi</em> và luyện nhại (Shadowing).`);
+        }
+    }
+    weakParts.slice(0, 2).forEach(p => {
+        actions.push(`🎯 <strong>Ưu tiên cải thiện ${p.shortName} (${p.correct}/${p.total} – ${p.pct}%):</strong> ${p.weakTip}`);
+    });
+    if (actions.length < 3) {
+        actions.push(`📖 <strong>Bước tiếp theo ngay bây giờ:</strong> Bấm <em>Xem Lại Bài Thi &amp; Giải Chi Tiết</em>, lọc riêng các câu <strong>❌ Sai</strong> để nghe lại Audio từng câu, ghi chú từ vựng mới và rút kinh nghiệm các bẫy vừa mắc.`);
+    }
+
+    const baseScore = mode === 'listening' ? results.listeningScore : (mode === 'reading' ? results.readingScore : results.totalScore);
+    const cefr = getCefrLevel(baseScore, mode);
+
+    return {
+        mode, totalQuestions, totalCorrect, totalWrong, totalSkipped,
+        partStats, strongParts, weakParts, weakSkills, actions, cefr
+    };
+}
+
+function renderDiagnosisHtml(diag) {
+    const partRowsHtml = diag.partStats.map(p => `
+        <div class="diag-part-row">
+            <div class="diag-part-info">
+                <span class="diag-part-name">${escapeHtml(p.name)}</span>
+                <span class="diag-part-nums">
+                    <strong>${p.correct}/${p.total}</strong> (${p.pct}%)
+                    ${p.skipped > 0 ? `<em class="diag-skip-tag">• bỏ ${p.skipped}</em>` : ''}
+                </span>
+            </div>
+            <div class="diag-bar-wrap">
+                <div class="diag-bar-track">
+                    <div class="diag-bar-fill status-${p.status}" style="width: ${p.pct}%"></div>
+                </div>
+                <span class="diag-status-pill status-${p.status}">${p.statusLabel}</span>
+            </div>
+        </div>
+    `).join('');
+
+    const strongHtml = diag.strongParts.length
+        ? diag.strongParts.map(p => `<span class="diag-chip chip-good">✓ ${p.shortName} (${p.pct}%)</span>`).join('')
+        : `<span class="diag-empty-note">Chưa có Part nào đạt từ 75% trở lên — hãy bắt đầu củng cố từ Part dễ lấy điểm nhất (Part 1, 2, 5).</span>`;
+
+    const weakPartsHtml = diag.weakParts.length
+        ? diag.weakParts.slice(0, 3).map(p => `
+            <div class="diag-weak-item">
+                <div class="diag-weak-head">
+                    <span class="diag-chip chip-weak">⚠️ ${p.name}</span>
+                    <strong class="diag-weak-score">${p.correct}/${p.total} câu đúng (${p.pct}%)</strong>
+                </div>
+                <p class="diag-weak-tip">${p.weakTip}</p>
+            </div>
+        `).join('')
+        : `<div class="diag-all-good">🎉 Xuất sắc! Bạn đạt từ 70% trở lên ở tất cả các Part — hãy tập trung rà lại các câu sai lẻ để tiến tới mốc 900+!</div>`;
+
+    const skillRadarHtml = diag.weakSkills.length
+        ? diag.weakSkills.map(s => {
+            const sampleIds = s.wrongIds.slice(0, 8).map(id => `#${id}`).join(', ') + (s.wrongIds.length > 8 ? ` (+${s.wrongIds.length - 8} câu)` : '');
+            return `
+                <div class="diag-skill-card">
+                    <div class="diag-skill-top">
+                        <span class="diag-skill-name">🔍 ${escapeHtml(s.label)}</span>
+                        <span class="diag-skill-err">Sai/bỏ ${s.wrongCount}/${s.total} câu (${s.errPct}%)</span>
+                    </div>
+                    <div class="diag-skill-advice">${escapeHtml(s.advice)}</div>
+                    <div class="diag-skill-qids">Các câu cần xem lại: <strong>${sampleIds}</strong></div>
+                </div>
+            `;
+        }).join('')
+        : `<div class="diag-all-good">✨ Các nhóm kỹ năng của bạn rất đồng đều, không có mảng kiến thức nào bị sai quá 30%!</div>`;
+
+    const actionsHtml = diag.actions.map(a => `<li>${a}</li>`).join('');
+
+    return `
+        <div class="diag-summary-strip">
+            <div class="diag-sum-item"><span>✅ Làm đúng</span><strong style="color:#059669;">${diag.totalCorrect}/${diag.totalQuestions}</strong></div>
+            <div class="diag-sum-item"><span>❌ Làm sai</span><strong style="color:#dc2626;">${diag.totalWrong}</strong></div>
+            <div class="diag-sum-item"><span>⬜ Bỏ trống</span><strong style="color:#d97706;">${diag.totalSkipped}</strong></div>
+            <div class="diag-sum-item"><span>🎯 Tỷ lệ đúng</span><strong style="color:#4361ee;">${Math.round((diag.totalCorrect / Math.max(1, diag.totalQuestions)) * 100)}%</strong></div>
+        </div>
+
+        <div class="diag-section">
+            <div class="diag-sec-title">📈 Phân tích chi tiết theo từng Part</div>
+            <div class="diag-parts-list">${partRowsHtml}</div>
+        </div>
+
+        <div class="diag-section diag-section-diagnosis">
+            <div class="diag-sec-title">🩺 Chẩn đoán Điểm Mạnh &amp; Điểm Yếu của học viên</div>
+            <div class="diag-strength-row">
+                <span class="diag-sub-label">💪 Điểm mạnh:</span>
+                <div class="diag-chips-wrap">${strongHtml}</div>
+            </div>
+            <div class="diag-weak-block">
+                <div class="diag-sub-label" style="margin-bottom:8px;">🚨 Các Part yếu trọng tâm cần khắc phục:</div>
+                ${weakPartsHtml}
+            </div>
+            <div class="diag-skills-block">
+                <div class="diag-sub-label" style="margin-bottom:8px;">🧠 Phân tích lỗ hổng kiến thức &amp; kỹ năng hay sai nhất:</div>
+                <div class="diag-skills-grid">${skillRadarHtml}</div>
+            </div>
+        </div>
+
+        <div class="diag-section diag-section-plan">
+            <div class="diag-sec-title">🎯 Lộ trình khắc phục khuyến nghị ngay sau bài thi</div>
+            <ul class="diag-action-list">${actionsHtml}</ul>
+        </div>
+    `;
+}
+
 function showResults(results) {
     const cfg = getCurrentTestConfig();
     document.getElementById('res-student-name').textContent = state.studentClass
@@ -815,10 +1079,12 @@ function showResults(results) {
         : state.studentName;
     const resTestName = document.getElementById('res-test-name');
     if (resTestName) resTestName.textContent = `${cfg.shortName} (${cfg.title})`;
+    const resDate = document.getElementById('res-date');
+    if (resDate) resDate.textContent = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
     
-    const lBox = document.getElementById('res-l-correct').parentElement.parentElement;
-    const rBox = document.getElementById('res-r-correct').parentElement.parentElement;
-    const totalBox = document.getElementById('res-total').parentElement;
+    const lBox = document.getElementById('res-l-correct').closest('.score-box');
+    const rBox = document.getElementById('res-r-correct').closest('.score-box');
+    const totalBox = document.getElementById('res-total').closest('.score-box');
     
     if (state.testMode === 'listening') {
         lBox.style.display = 'block';
@@ -838,9 +1104,20 @@ function showResults(results) {
     document.getElementById('res-l-score').textContent = results.listeningScore;
     document.getElementById('res-r-correct').textContent = `${results.readingCorrect}/100`;
     document.getElementById('res-r-score').textContent = results.readingScore;
-    document.getElementById('res-total').textContent = results.totalScore;
+    document.getElementById('res-total').textContent = `${results.totalScore}/990`;
+
+    const diag = analyzeTestDiagnosis(results);
+    const cefrBadge = document.getElementById('res-cefr-badge');
+    if (cefrBadge) {
+        cefrBadge.textContent = `🏅 ${diag.cefr.label}`;
+        cefrBadge.className = `res-cefr-badge ${diag.cefr.cls}`;
+        cefrBadge.title = diag.cefr.desc;
+    }
+    const diagContainer = document.getElementById('res-diagnosis-container');
+    if (diagContainer) {
+        diagContainer.innerHTML = renderDiagnosisHtml(diag);
+    }
     
-    // Display tab switch count in results
     const tabSwitchesEl = document.getElementById('res-tab-switches');
     const tabCountEl = document.getElementById('res-tab-count');
     if (tabSwitchesEl && tabCountEl) {
@@ -852,6 +1129,8 @@ function showResults(results) {
         }
     }
 
+    const scrollWrap = document.getElementById('result-report-printable');
+    if (scrollWrap) scrollWrap.scrollTop = 0;
     resultModal.classList.add('active');
 }
 document.getElementById('btn-review-test').addEventListener('click', reviewTest);
