@@ -246,6 +246,70 @@
         }
     }
 
+    function attachListeningAudioSync() {
+        if (!audio) return;
+        detachAudioListeners();
+        audio.volume = cbtState.volume;
+        audio.controls = false;
+
+        cbtState.audioSyncHandler = () => {
+            if (!cbtState.active) return;
+
+            // Review mode single-segment replay auto-stop
+            if (cbtState.phase === 'review' && cbtState.replayStopAt !== null) {
+                if (audio.currentTime >= cbtState.replayStopAt) {
+                    audio.pause();
+                    cbtState.replayStopAt = null;
+                    updateReplayBtnState(false);
+                }
+                return;
+            }
+
+            if (cbtState.phase !== 'listening') return;
+            const t = audio.currentTime;
+
+            // Update audio progress bar
+            const fill = document.getElementById('cbt-audio-bar-fill');
+            const timeTxt = document.getElementById('cbt-audio-time-txt');
+            if (fill && audio.duration) {
+                fill.style.width = `${Math.min(100, (t / audio.duration) * 100)}%`;
+            }
+            if (timeTxt && audio.duration) {
+                timeTxt.textContent = `${formatMinSec(t)} / ${formatMinSec(audio.duration)}`;
+            }
+
+            // Auto-advance screen to match current audio timestamp
+            const lcScreens = cbtState.screens;
+            let matchedIdx = cbtState.screenIdx;
+            for (let i = 0; i < lcScreens.length; i++) {
+                const sc = lcScreens[i];
+                if (sc.section !== 'listening') break;
+                if (t >= sc.start && t < sc.end) {
+                    matchedIdx = i;
+                    break;
+                }
+            }
+            if (matchedIdx !== cbtState.screenIdx) {
+                cbtState.screenIdx = matchedIdx;
+                renderCurrentScreen();
+                if (window.saveExamDraft) window.saveExamDraft();
+            }
+        };
+
+        cbtState.audioEndedHandler = () => {
+            if (!cbtState.active || cbtState.phase !== 'listening') return;
+            if (cbtState.mode === 'full') {
+                transitionToReadingPhase(true);
+            } else {
+                alert('Phần thi Listening đã kết thúc! Hệ thống sẽ chấm điểm bài làm của bạn.');
+                submitTest();
+            }
+        };
+
+        audio.addEventListener('timeupdate', cbtState.audioSyncHandler);
+        audio.addEventListener('ended', cbtState.audioEndedHandler);
+    }
+
     function beginListeningPhase() {
         cbtState.phase = 'listening';
         cbtState.screenIdx = 0;
@@ -259,70 +323,12 @@
 
         renderCbtShell();
         renderCurrentScreen();
+        if (window.saveExamDraft) window.saveExamDraft();
 
         // Start audio playback & auto-sync
         if (audio) {
-            detachAudioListeners();
-            audio.volume = cbtState.volume;
+            attachListeningAudioSync();
             audio.currentTime = 0;
-            audio.controls = false;
-
-            cbtState.audioSyncHandler = () => {
-                if (!cbtState.active) return;
-
-                // Review mode single-segment replay auto-stop
-                if (cbtState.phase === 'review' && cbtState.replayStopAt !== null) {
-                    if (audio.currentTime >= cbtState.replayStopAt) {
-                        audio.pause();
-                        cbtState.replayStopAt = null;
-                        updateReplayBtnState(false);
-                    }
-                    return;
-                }
-
-                if (cbtState.phase !== 'listening') return;
-                const t = audio.currentTime;
-
-                // Update audio progress bar
-                const fill = document.getElementById('cbt-audio-bar-fill');
-                const timeTxt = document.getElementById('cbt-audio-time-txt');
-                if (fill && audio.duration) {
-                    fill.style.width = `${Math.min(100, (t / audio.duration) * 100)}%`;
-                }
-                if (timeTxt && audio.duration) {
-                    timeTxt.textContent = `${formatMinSec(t)} / ${formatMinSec(audio.duration)}`;
-                }
-
-                // Auto-advance screen to match current audio timestamp
-                const lcScreens = cbtState.screens;
-                let matchedIdx = cbtState.screenIdx;
-                for (let i = 0; i < lcScreens.length; i++) {
-                    const sc = lcScreens[i];
-                    if (sc.section !== 'listening') break;
-                    if (t >= sc.start && t < sc.end) {
-                        matchedIdx = i;
-                        break;
-                    }
-                }
-                if (matchedIdx !== cbtState.screenIdx) {
-                    cbtState.screenIdx = matchedIdx;
-                    renderCurrentScreen();
-                }
-            };
-
-            cbtState.audioEndedHandler = () => {
-                if (!cbtState.active || cbtState.phase !== 'listening') return;
-                if (cbtState.mode === 'full') {
-                    transitionToReadingPhase(true);
-                } else {
-                    alert('Phần thi Listening đã kết thúc! Hệ thống sẽ chấm điểm bài làm của bạn.');
-                    submitTest();
-                }
-            };
-
-            audio.addEventListener('timeupdate', cbtState.audioSyncHandler);
-            audio.addEventListener('ended', cbtState.audioEndedHandler);
-
             audio.play().catch(err => {
                 console.error('CBT audio play failed:', err);
                 const resumeBtn = document.getElementById('cbt-btn-resume-audio');
@@ -355,6 +361,7 @@
 
         renderCbtShell();
         renderCurrentScreen();
+        if (window.saveExamDraft) window.saveExamDraft();
     }
 
     function startCbtTimer() {
@@ -375,6 +382,9 @@
             timerDisplay.textContent = formatTimeRemaining(state.timeLeft);
             if (state.timeLeft <= 300) {
                 timerDisplay.classList.add('warning');
+            }
+            if (state.timeLeft % 5 === 0 && window.saveExamDraft) {
+                window.saveExamDraft();
             }
         }, 1000);
     }
@@ -402,6 +412,7 @@
                         <span class="cbt-section-status ${isListening ? 'is-listening' : ''}" id="cbt-section-status">
                             ${isReview ? '📖 Chế độ Xem Lại &amp; Giải Chi Tiết' : isListening ? '🎧 Đang thi Listening (tự chuyển câu)' : '📖 Đang thi Reading (tự do chuyển câu)'}
                         </span>
+                        ${!isReview ? '<span class="cbt-autosave-pill" id="cbt-autosave-pill" title="Hệ thống tự động lưu bài vào máy sau mỗi đáp án">💾 Tự động lưu</span>' : ''}
                     </div>
                     <div class="cbt-topbar-right">
                         ${isListening ? `
@@ -503,6 +514,7 @@
 
         cbtState.screenIdx = idx;
         renderCurrentScreen();
+        if (window.saveExamDraft) window.saveExamDraft();
         if (window.innerWidth <= 900) toggleNavDrawer(false);
 
         // Scroll specific question card into view cleanly
@@ -528,6 +540,7 @@
 
         cbtState.screenIdx = nextIdx;
         renderCurrentScreen();
+        if (window.saveExamDraft) window.saveExamDraft();
     }
 
     function getCleanOptionText(qid, letter) {
@@ -592,6 +605,7 @@
 
         updateSubmitCount();
         if (cbtState.navOpen) renderNavDrawer();
+        if (window.saveExamDraft) window.saveExamDraft();
     }
 
     function toggleFlag(qid) {
@@ -607,6 +621,7 @@
         }
         if (card) card.classList.toggle('is-flagged', isFlagged);
         if (cbtState.navOpen) renderNavDrawer();
+        if (window.saveExamDraft) window.saveExamDraft();
     }
 
     function replayListeningSegment(startSec, endSec) {
@@ -1123,6 +1138,93 @@
                 renderCbtShell();
                 renderCurrentScreen();
             }
+            if (window.saveExamDraft) window.saveExamDraft();
+            return true;
+        },
+        getSnapshot() {
+            if (!cbtState.active) return null;
+            return {
+                phase: cbtState.phase,
+                screenIdx: cbtState.screenIdx,
+                flags: { ...cbtState.flags },
+                audioTime: (audio && cbtState.phase === 'listening') ? Number(audio.currentTime || 0) : 0
+            };
+        },
+        restore(draft) {
+            const cbtData = window.CBT_DATA && draft && window.CBT_DATA[draft.testId];
+            if (!cbtData) return false;
+
+            cbtState.active = true;
+            cbtState.testId = draft.testId;
+            cbtState.mode = draft.testMode;
+            cbtState.flags = (draft.cbt && draft.cbt.flags) ? { ...draft.cbt.flags } : {};
+            cbtState.navOpen = false;
+            cbtState.navFilter = 'all';
+            cbtState.replayStopAt = null;
+            cbtState.screens = buildScreens(cbtData, draft.testMode);
+
+            const savedPhase = (draft.cbt && draft.cbt.phase) || (draft.testMode === 'reading' ? 'reading' : 'soundcheck');
+            const savedIdx = (draft.cbt && typeof draft.cbt.screenIdx === 'number') ? draft.cbt.screenIdx : 0;
+            cbtState.screenIdx = Math.max(0, Math.min(cbtState.screens.length - 1, savedIdx));
+
+            document.getElementById('home-section').classList.remove('active');
+            const lobbySec = document.getElementById('test-lobby-section');
+            if (lobbySec) lobbySec.classList.remove('active');
+            document.getElementById('pdf-section').classList.remove('active');
+            document.querySelector('.split-right').style.display = 'none';
+
+            const cbtSec = document.getElementById('cbt-section');
+            if (cbtSec) cbtSec.classList.add('active');
+
+            clearInterval(state.timerInterval);
+            state.timeLeft = Math.max(15, Number(draft.timeLeft) || (savedPhase === 'reading' ? 75 * 60 : 45 * 60));
+            timerDisplay.classList.remove('warning');
+            if (state.timeLeft <= 300) timerDisplay.classList.add('warning');
+            timerDisplay.textContent = formatTimeRemaining(state.timeLeft);
+
+            if (savedPhase === 'soundcheck') {
+                cbtState.phase = 'soundcheck';
+                renderSoundCheck();
+            } else if (savedPhase === 'listening') {
+                cbtState.phase = 'listening';
+                startCbtTimer();
+                renderCbtShell();
+                renderCurrentScreen();
+
+                if (audio) {
+                    const sc = cbtState.screens[cbtState.screenIdx];
+                    const targetTime = Math.max(0, Number(draft.cbt && draft.cbt.audioTime) || (sc && sc.start) || 0);
+                    attachListeningAudioSync();
+                    const seekAndPlay = () => {
+                        try { audio.currentTime = targetTime; } catch (_) {}
+                        audio.play().catch(() => {
+                            const resumeBtn = document.getElementById('cbt-btn-resume-audio');
+                            if (resumeBtn) {
+                                resumeBtn.style.display = 'inline-flex';
+                                resumeBtn.textContent = `▶ Tiếp tục Audio (${formatMinSec(targetTime)})`;
+                            }
+                        });
+                    };
+                    if (audio.readyState >= 1) {
+                        seekAndPlay();
+                    } else {
+                        audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+                        audio.load();
+                    }
+                }
+            } else {
+                cbtState.phase = 'reading';
+                if (cbtState.screens[cbtState.screenIdx] && cbtState.screens[cbtState.screenIdx].section !== 'reading') {
+                    const firstR = cbtState.screens.findIndex(s => s.section === 'reading');
+                    cbtState.screenIdx = firstR >= 0 ? firstR : 0;
+                }
+                startCbtTimer();
+                renderCbtShell();
+                renderCurrentScreen();
+            }
+
+            updateSubmitCount();
+            if (window.saveExamDraft) window.saveExamDraft();
             return true;
         },
         enterReviewMode() {

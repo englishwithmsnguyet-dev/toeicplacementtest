@@ -3,6 +3,11 @@
 const ALLOWED_CLASSES = ['TOEIC2026'];
 const REQUIRED_PASSWORD = 'STUDYHARD';
 
+// Auto-Save Exam Draft Configuration
+const EXAM_DRAFT_KEY = 'toeic_exam_draft_v1';
+const EXAM_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 giờ
+let pendingResumeDraft = null;
+
 // Available Tests Configuration
 const TEST_CONFIGS = {
     test01: {
@@ -200,13 +205,43 @@ function init() {
     // Initialize Light/Dark Theme Toggle (Bật Đèn / Tắt Đèn)
     initThemeToggle();
 
+    // Check for any auto-saved exam draft to pre-fill login & notify student
+    checkLoginDraftNotice();
+
+    // Wire Resume Draft Modal buttons
+    const btnResumeNow = document.getElementById('btn-resume-draft-now');
+    const btnSubmitDraft = document.getElementById('btn-resume-draft-submit');
+    const btnDiscardDraft = document.getElementById('btn-resume-draft-discard');
+    if (btnResumeNow) btnResumeNow.addEventListener('click', resumeSavedDraft);
+    if (btnSubmitDraft) btnSubmitDraft.addEventListener('click', submitSavedDraftNow);
+    if (btnDiscardDraft) btnDiscardDraft.addEventListener('click', discardSavedDraft);
+
+    // Protect active test against accidental F5 / tab close & flush final auto-save
+    window.addEventListener('beforeunload', (e) => {
+        if (state.isTestRunning && !state.isReviewMode) {
+            saveExamDraft();
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+    window.addEventListener('pagehide', () => {
+        if (state.isTestRunning && !state.isReviewMode) {
+            saveExamDraft();
+        }
+    });
+
     // Tab visibility change detection (anti-cheating)
     document.addEventListener('visibilitychange', () => {
-        if (!state.isTestRunning || state.isReviewMode || state.isTeacher) return;
+        if (!state.isTestRunning || state.isReviewMode) return;
+        if (document.hidden) {
+            saveExamDraft();
+        }
+        if (state.isTeacher) return;
 
         if (document.hidden) {
             state.tabSwitchCount++;
             updateTabBadge();
+            saveExamDraft();
             const timeRemaining = formatTimeRemaining(state.timeLeft);
             const cfg = getCurrentTestConfig();
             sendToGoogleForm(getReportingIdentity(), `[${cfg.shortName}] CẢNH BÁO: Rời tab làm bài lần thứ ${state.tabSwitchCount} (Thời gian còn: ${timeRemaining})`);
@@ -304,6 +339,12 @@ function handleLogin(e) {
     // Ghi nhận giờ đăng nhập (bỏ qua tài khoản giáo viên)
     if (!state.isTeacher) {
         sendToGoogleForm(getReportingIdentity(), 'Bắt đầu truy cập');
+    }
+
+    // Kiểm tra bản nháp bài thi tự động lưu trước đó (nếu bị văng / F5 / mất mạng)
+    const draft = loadExamDraft();
+    if (draft && isDraftMatchingCurrentUser(draft)) {
+        openResumeDraftModal(draft);
     }
 }
 
@@ -422,6 +463,7 @@ window.navigateSidebar = function(target) {
     if (state.isTestRunning && !state.isReviewMode) {
         const ok = confirm('Bạn đang trong thời gian làm bài thi. Bạn có chắc muốn thoát bài hiện tại để chuyển mục không?');
         if (!ok) return;
+        clearExamDraft();
     }
 
     resetActiveTestSession();
@@ -605,6 +647,9 @@ function startTimer() {
         if (state.timeLeft <= 300) { // 5 minutes warning
             timerDisplay.classList.add('warning');
         }
+        if (state.timeLeft % 5 === 0) {
+            saveExamDraft();
+        }
     }, 1000);
 }
 
@@ -712,11 +757,13 @@ window.selectBubble = function(qId, option) {
     const answered = Object.keys(state.answers).length;
     const totalQ = state.testMode === "full" ? 200 : 100;
     btnSubmit.innerText = `Nộp Bài (${answered}/${totalQ})`;
+    saveExamDraft();
 };
 
 function submitTest() {
     state.isTestRunning = false;
     clearInterval(state.timerInterval);
+    clearExamDraft();
     if (audio && !audio.paused) {
         audio.pause();
     }
@@ -1134,8 +1181,230 @@ function showResults(results) {
     resultModal.classList.add('active');
 }
 document.getElementById('btn-review-test').addEventListener('click', reviewTest);
-document.getElementById('btn-restart').addEventListener('click', () => location.reload()); // Thi lại thì tải lại trang là hợp lý để reset triệt để
+document.getElementById('btn-restart').addEventListener('click', () => {
+    clearExamDraft();
+    location.reload();
+});
 document.getElementById('btn-go-home').addEventListener('click', goHome);
+
+// ==========================================================================
+// AUTO-SAVE & RESUME EXAM DRAFT (CHỐNG MẤT BÀI KHI VĂNG / F5 / MẤT MẠNG)
+// ==========================================================================
+function normalizeIdentityText(s) {
+    return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+window.saveExamDraft = function saveExamDraft() {
+    if (!state.isTestRunning || state.isReviewMode || !state.testMode) return;
+    try {
+        const draft = {
+            version: 1,
+            studentName: state.studentName,
+            studentClass: state.studentClass,
+            isTeacher: !!state.isTeacher,
+            testId: state.selectedTestId,
+            testMode: state.testMode,
+            answers: { ...state.answers },
+            timeLeft: state.timeLeft,
+            tabSwitchCount: state.tabSwitchCount || 0,
+            savedAt: Date.now(),
+            cbt: (window.CBT && window.CBT.getSnapshot) ? window.CBT.getSnapshot() : null
+        };
+        localStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify(draft));
+
+        const pill = document.getElementById('cbt-autosave-pill');
+        if (pill) {
+            const hhmmss = new Date(draft.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            pill.textContent = `💾 Đã lưu ${hhmmss}`;
+            pill.classList.add('just-saved');
+            clearTimeout(pill._flashTimer);
+            pill._flashTimer = setTimeout(() => pill.classList.remove('just-saved'), 900);
+        }
+    } catch (e) {
+        console.warn('Auto-save draft failed:', e);
+    }
+};
+
+function loadExamDraft() {
+    try {
+        const raw = localStorage.getItem(EXAM_DRAFT_KEY);
+        if (!raw) return null;
+        const draft = JSON.parse(raw);
+        if (!draft || !draft.testId || !draft.testMode || !TEST_CONFIGS[draft.testId]) return null;
+        if (!draft.savedAt || (Date.now() - draft.savedAt) > EXAM_DRAFT_MAX_AGE_MS) {
+            localStorage.removeItem(EXAM_DRAFT_KEY);
+            return null;
+        }
+        return draft;
+    } catch (_) {
+        return null;
+    }
+}
+
+function clearExamDraft() {
+    pendingResumeDraft = null;
+    try {
+        localStorage.removeItem(EXAM_DRAFT_KEY);
+    } catch (_) {}
+}
+
+function isDraftMatchingCurrentUser(draft) {
+    if (!draft) return false;
+    if (state.isTeacher && draft.isTeacher) return true;
+    const sameName = normalizeIdentityText(draft.studentName) === normalizeIdentityText(state.studentName);
+    const sameClass = normalizeIdentityText(draft.studentClass) === normalizeIdentityText(state.studentClass);
+    return sameName && sameClass;
+}
+
+function checkLoginDraftNotice() {
+    const draft = loadExamDraft();
+    const banner = document.getElementById('login-draft-banner');
+    if (!draft) {
+        if (banner) banner.style.display = 'none';
+        return;
+    }
+    const cfg = TEST_CONFIGS[draft.testId] || TEST_CONFIGS.test01;
+    const ansCount = Object.keys(draft.answers || {}).length;
+    const totalQ = draft.testMode === 'full' ? 200 : 100;
+    const savedTime = new Date(draft.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+    // Pre-fill student name & class on login form for instant resume after crash/reload
+    if (!draft.isTeacher) {
+        const nameEl = document.getElementById('fullName');
+        const clsEl = document.getElementById('classCode');
+        if (nameEl && !nameEl.value && draft.studentName) nameEl.value = draft.studentName;
+        if (clsEl && !clsEl.value && draft.studentClass) clsEl.value = draft.studentClass;
+    }
+
+    if (banner) {
+        banner.innerHTML = `🔄 <strong>Phát hiện bài thi ${escapeHtml(cfg.shortName)} đang làm dở</strong> của <strong>${escapeHtml(draft.studentName)}</strong> (đã tự lưu <strong>${ansCount}/${totalQ} câu</strong> lúc ${savedTime}). Đăng nhập lại để tiếp tục ngay!`;
+        banner.style.display = 'block';
+    }
+}
+
+function openResumeDraftModal(draft) {
+    pendingResumeDraft = draft;
+    const modal = document.getElementById('resume-draft-modal');
+    const summaryEl = document.getElementById('resume-draft-summary');
+    const btnSubmitDraft = document.getElementById('btn-resume-draft-submit');
+    if (!modal || !summaryEl) return;
+
+    const cfg = TEST_CONFIGS[draft.testId] || TEST_CONFIGS.test01;
+    const modeLabel = draft.testMode === 'listening' ? 'Chỉ Nghe (45p)' : (draft.testMode === 'reading' ? 'Chỉ Đọc (75p)' : 'Full Test (120p)');
+    const ansCount = Object.keys(draft.answers || {}).length;
+    const totalQ = draft.testMode === 'full' ? 200 : 100;
+    const phaseLabel = draft.cbt && draft.cbt.phase === 'reading'
+        ? '📖 Phần Reading'
+        : (draft.cbt && draft.cbt.phase === 'listening' ? '🎧 Phần Listening' : '🎧 Chuẩn bị vào bài');
+    const savedStr = new Date(draft.savedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit', day: '2-digit', month: '2-digit' });
+
+    summaryEl.innerHTML = `
+        <div class="resume-stat-row"><span>📝 Đề thi:</span><strong>${escapeHtml(cfg.shortName)} (${escapeHtml(cfg.title)})</strong></div>
+        <div class="resume-stat-row"><span>🎯 Chế độ:</span><strong>${modeLabel} • ${phaseLabel}</strong></div>
+        <div class="resume-stat-row"><span>✅ Tiến độ đã lưu:</span><strong style="color:#059669;">${ansCount} / ${totalQ} câu đã chọn</strong></div>
+        <div class="resume-stat-row"><span>⏱️ Thời gian còn lại:</span><strong style="color:#4361ee;">${formatTimeRemaining(draft.timeLeft || 0)}</strong></div>
+        <div class="resume-stat-row"><span>💾 Tự lưu lần cuối:</span><strong>${savedStr}</strong></div>
+    `;
+
+    if (btnSubmitDraft) {
+        btnSubmitDraft.textContent = `📊 Nộp Bài Luôn Với ${ansCount} Câu Đã Lưu`;
+        btnSubmitDraft.style.display = ansCount > 0 ? 'inline-flex' : 'none';
+    }
+
+    modal.classList.add('active');
+}
+
+function hydrateStateFromDraft(draft) {
+    selectTest(draft.testId);
+    setSidebarActive(draft.testId);
+    const cfg = getCurrentTestConfig();
+
+    state.testMode = draft.testMode;
+    state.answers = { ...(draft.answers || {}) };
+    state.timeLeft = Math.max(15, Number(draft.timeLeft) || 60);
+    state.tabSwitchCount = Number(draft.tabSwitchCount) || 0;
+    state.isReviewMode = false;
+    state.isTestRunning = true;
+    clearInterval(state.timerInterval);
+    updateTabBadge();
+
+    const testBadge = document.getElementById('active-test-badge');
+    const testBadgeName = document.getElementById('active-test-name');
+    if (testBadge && testBadgeName) {
+        testBadgeName.textContent = cfg.shortName;
+        testBadge.style.display = 'inline-flex';
+    }
+
+    const reviewHeaderActions = document.getElementById('review-header-actions');
+    if (reviewHeaderActions) reviewHeaderActions.style.display = 'none';
+
+    const shell = document.querySelector('.app-shell');
+    if (shell) {
+        shell.classList.add('sidebar-collapsed');
+        shell.classList.remove('sidebar-mobile-open');
+    }
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (backdrop) backdrop.classList.remove('active');
+
+    document.getElementById('header-timer').style.display = 'block';
+    document.getElementById('header-submit').style.display = 'block';
+    const totalQ = draft.testMode === 'full' ? 200 : 100;
+    btnSubmit.innerText = `Nộp Bài (${Object.keys(state.answers).length}/${totalQ})`;
+    btnSubmit.style.display = 'block';
+}
+
+function resumeSavedDraft() {
+    const draft = pendingResumeDraft || loadExamDraft();
+    const modal = document.getElementById('resume-draft-modal');
+    if (modal) modal.classList.remove('active');
+    if (!draft) return;
+
+    hydrateStateFromDraft(draft);
+
+    if (window.CBT && window.CBT.canUse(draft.testId)) {
+        window.CBT.restore(draft);
+    } else {
+        // Legacy PDF viewer restore fallback
+        document.getElementById('home-section').classList.remove('active');
+        const lobbySec = document.getElementById('test-lobby-section');
+        if (lobbySec) lobbySec.classList.remove('active');
+        document.getElementById('pdf-section').classList.add('active');
+        document.querySelector('.split-right').style.display = 'flex';
+        const tabs = document.querySelector('.test-tabs');
+        if (tabs) tabs.style.display = draft.testMode === 'full' ? 'flex' : 'none';
+        timerDisplay.classList.remove('warning');
+        timerDisplay.textContent = formatTimeRemaining(state.timeLeft);
+        renderBubbleSheet(draft.testMode);
+        startTimer();
+    }
+}
+
+function submitSavedDraftNow() {
+    const draft = pendingResumeDraft || loadExamDraft();
+    if (!draft) return;
+    const ansCount = Object.keys(draft.answers || {}).length;
+    if (!confirm(`Bạn muốn chấm điểm và nộp bài ngay với ${ansCount} câu đã tự động lưu?`)) return;
+
+    const modal = document.getElementById('resume-draft-modal');
+    if (modal) modal.classList.remove('active');
+
+    hydrateStateFromDraft(draft);
+    // Activate CBT container so "Xem Lại Bài Thi" after submitting works seamlessly!
+    if (window.CBT && window.CBT.canUse(draft.testId)) {
+        window.CBT.restore(draft);
+        if (audio) audio.pause();
+    } else {
+        renderBubbleSheet(draft.testMode);
+    }
+    submitTest();
+}
+
+function discardSavedDraft() {
+    if (!confirm('Bạn có chắc muốn xóa bản nháp bài thi đang làm dở để bắt đầu làm mới hoàn toàn không?')) return;
+    clearExamDraft();
+    const modal = document.getElementById('resume-draft-modal');
+    if (modal) modal.classList.remove('active');
+}
 
 function goHome() {
     resetActiveTestSession();

@@ -7,8 +7,8 @@
     <!-- Change font to Roboto Serif Light -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261210_t3_v1">
-    <link rel="stylesheet" href="css/cbt.css?v=20261210_cbt_v3">
+    <link rel="stylesheet" href="css/style.css?v=20261212_autosave_v1">
+    <link rel="stylesheet" href="css/cbt.css?v=20261212_autosave_v1">
     <link rel="stylesheet" href="flower_garden.css">
 </head>
 <body>
@@ -30,6 +30,8 @@
             </div>
             <div class="login-course-title">PHÒNG THI THỬ TOEIC (200 CÂU • 120 PHÚT)</div>
             <h1 class="login-title-custom">NHẬP THÔNG TIN<br/>ĐỂ BẮT ĐẦU THI 🚀</h1>
+
+            <div id="login-draft-banner" class="login-draft-banner" style="display: none;"></div>
 
             <form id="login-form" novalidate>
                 <div class="input-group-custom">
@@ -484,6 +486,23 @@
         </div>
     </div>
 
+    <!-- Resume Auto-Saved Exam Draft Modal -->
+    <div id="resume-draft-modal" class="modal">
+        <div class="modal-content resume-draft-box glass-panel">
+            <div class="resume-draft-icon">🔄</div>
+            <h2 class="resume-draft-title">KHÔI PHỤC BÀI THI ĐANG LÀM DỞ</h2>
+            <p class="resume-draft-subtitle">
+                Hệ thống đã tự động lưu toàn bộ đáp án của bạn trước khi bị thoát / tải lại trang!
+            </p>
+            <div id="resume-draft-summary" class="resume-draft-summary"></div>
+            <div class="resume-draft-actions">
+                <button type="button" id="btn-resume-draft-now" class="btn btn-primary resume-btn-main">▶️ Tiếp Tục Làm Bài Ngay</button>
+                <button type="button" id="btn-resume-draft-submit" class="btn btn-secondary resume-btn-submit">📊 Nộp Bài Luôn</button>
+                <button type="button" id="btn-resume-draft-discard" class="btn btn-secondary resume-btn-discard">🗑️ Bỏ Bản Nháp, Làm Mới</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Tab Switch Warning Modal -->
     <div id="tab-warning-modal" class="modal">
         <div class="modal-content glass-panel tab-warning-box">
@@ -508,8 +527,8 @@
     <script src="data/test02_cbt.js?v=20261209_cbt_v1"></script>
     <script src="data/test03.js?v=20261210_t3_v1"></script>
     <script src="data/test03_cbt.js?v=20261210_t3_v1"></script>
-    <script src="js/app.js?v=20261210_t3_v1"></script>
-    <script src="js/cbt.js?v=20261210_cbt_v3"></script>
+    <script src="js/app.js?v=20261212_autosave_v1"></script>
+    <script src="js/cbt.js?v=20261212_autosave_v1"></script>
     
     <!-- Signature -->
     <a href="https://www.facebook.com/MsNguyetTOEIC" target="_blank" class="brand-signature">
@@ -518,6 +537,6 @@
     <!-- Flower Garden for TOEIC -->
     <script src="flower_definitions.js"></script>
     <script src="flower_garden.js"></script>
-    <script src="vstep_access_tracker.js?v=20261211_lock1" data-site-id="toeicplacementtest" data-site-name="PHÒNG THI THỬ TOEIC"></script>
+    <script src="vstep_access_tracker.js?v=20261209_live14" data-site-id="toeicplacementtest" data-site-name="PHÒNG THI THỬ TOEIC"></script>
 </body>
 </html>

@@ -197,6 +197,24 @@
     border-color: #fbcfe8;
 }
 
+.cbt-autosave-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: all 0.25s ease;
+}
+
+.cbt-autosave-pill.just-saved {
+    background: #10b981;
+    border-color: #059669;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
 .cbt-vol-inline {
     display: inline-flex;
     align-items: center;
@@ -1170,3 +1188,5 @@ body.dark-theme .cbt-blank.is-correct { background: rgba(16, 185, 129, 0.22); bo
 body.dark-theme .cbt-blank.is-wrong { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; color: #fecdd3; }
 body.dark-theme .cbt-q-blank-inline { border-bottom-color: #60a5fa; color: #93c5fd; }
 body.dark-theme .cbt-q-blank-inline.is-filled { background: rgba(59, 130, 246, 0.22); }
+body.dark-theme .cbt-autosave-pill { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+body.dark-theme .cbt-autosave-pill.just-saved { background: #10b981; color: #ffffff; }

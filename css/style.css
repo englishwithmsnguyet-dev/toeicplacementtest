@@ -4405,3 +4405,133 @@ body.dark-theme .res-modal-actions { background: #0f172a; border-top-color: rgba
     .result-report-scroll { overflow: visible !important; padding: 10px !important; }
     .res-modal-actions { display: none !important; }
 }
+
+/* ==========================================================================
+   AUTO-SAVE DRAFT NOTICE & RESUME EXAM MODAL
+   ========================================================================== */
+.login-draft-banner {
+    background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+    border: 1.5px solid #34d399;
+    color: #065f46;
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    text-align: left;
+    box-shadow: 0 4px 14px -4px rgba(16, 185, 129, 0.22);
+}
+
+#resume-draft-modal .resume-draft-box {
+    max-width: 560px !important;
+    width: 92% !important;
+    padding: 28px 26px 24px !important;
+    text-align: center !important;
+    border-radius: 22px !important;
+    border: 2px solid #7dd3fc !important;
+    background: linear-gradient(145deg, #eff8ff 0%, #ffffff 55%, #ecfdf5 100%) !important;
+    color: #0f172a !important;
+}
+
+.resume-draft-icon {
+    font-size: 42px;
+    margin-bottom: 6px;
+}
+
+.resume-draft-title {
+    font-size: 20px !important;
+    font-weight: 800;
+    color: #1e3a8a !important;
+    margin-bottom: 6px !important;
+}
+
+.resume-draft-subtitle {
+    font-size: 13.8px;
+    color: #475569;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.resume-draft-summary {
+    background: #ffffff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.8px;
+}
+
+.resume-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.resume-stat-row span {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.resume-draft-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.resume-btn-main {
+    width: 100%;
+    padding: 13px 20px !important;
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.45);
+}
+
+.resume-btn-submit {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 16px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    background: #eef2ff !important;
+    border: 1.5px solid #818cf8 !important;
+    color: #3730a3 !important;
+}
+
+.resume-btn-discard {
+    width: 100%;
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #64748b !important;
+}
+
+.resume-btn-discard:hover {
+    border-color: #f43f5e !important;
+    color: #dc2626 !important;
+    background: #fff1f2 !important;
+}
+
+body.dark-theme #resume-draft-modal .resume-draft-box {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    color: #f1f5f9 !important;
+}
+body.dark-theme .resume-draft-title { color: #7dd3fc !important; }
+body.dark-theme .resume-draft-subtitle { color: #cbd5e1; }
+body.dark-theme .resume-draft-summary { background: rgba(15, 23, 42, 0.85); border-color: rgba(56, 189, 248, 0.25); color: #e2e8f0; }
+body.dark-theme .resume-stat-row span { color: #94a3b8; }
+body.dark-theme .resume-btn-submit { background: rgba(99, 102, 241, 0.22) !important; color: #c7d2fe !important; border-color: rgba(129, 140, 248, 0.5) !important; }
+body.dark-theme .resume-btn-discard { border-color: #475569 !important; color: #94a3b8 !important; }
