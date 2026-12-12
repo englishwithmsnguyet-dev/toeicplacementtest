@@ -7,7 +7,7 @@
     <!-- Change font to Roboto Serif Light -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261212_autosave_v1">
+    <link rel="stylesheet" href="css/style.css?v=20261212_cloud_v2">
     <link rel="stylesheet" href="css/cbt.css?v=20261212_autosave_v1">
     <link rel="stylesheet" href="flower_garden.css">
 </head>
@@ -160,6 +160,9 @@
                         <div class="timer" id="timer">02:00:00</div>
                     </div>
                     <div class="header-right">
+                        <button type="button" id="btn-teacher-cloud-drafts" class="btn-teacher-drafts" style="display: none;" onclick="openTeacherCloudDraftsModal()" title="Xem &amp; khôi phục bài thi đang làm dở của học viên từ đám mây">
+                            ☁️ Bài Nháp HV
+                        </button>
                         <button type="button" id="theme-toggle-btn" class="btn-theme-toggle" title="Bật Đèn / Tắt Đèn">
                             <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
                             <span id="theme-toggle-label">Tắt Đèn</span>
@@ -503,6 +506,24 @@
         </div>
     </div>
 
+    <!-- Teacher Cloud Draft Rescue Modal (Chỉ hiển thị cho Giáo viên PTMN/GV) -->
+    <div id="teacher-drafts-modal" class="modal">
+        <div class="modal-content teacher-drafts-box glass-panel">
+            <div class="tdraft-header">
+                <div>
+                    <h3>☁️ KHÔI PHỤC BÀI NHÁP HỌC VIÊN (CLOUD)</h3>
+                    <p>Tự động sao lưu từ máy học viên lên đám mây — chấm điểm hoặc gửi link khôi phục sang máy khác chỉ với 1 cú bấm.</p>
+                </div>
+                <button type="button" class="rev-ctrl-btn rev-ctrl-close" onclick="closeTeacherCloudDraftsModal()">✕</button>
+            </div>
+            <div id="teacher-drafts-list" class="tdraft-list"></div>
+            <div class="tdraft-footer">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openTeacherCloudDraftsModal()">🔄 Tải lại danh sách</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeTeacherCloudDraftsModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Tab Switch Warning Modal -->
     <div id="tab-warning-modal" class="modal">
         <div class="modal-content glass-panel tab-warning-box">
@@ -527,7 +548,7 @@
     <script src="data/test02_cbt.js?v=20261209_cbt_v1"></script>
     <script src="data/test03.js?v=20261210_t3_v1"></script>
     <script src="data/test03_cbt.js?v=20261210_t3_v1"></script>
-    <script src="js/app.js?v=20261212_autosave_v1"></script>
+    <script src="js/app.js?v=20261212_cloud_v2"></script>
     <script src="js/cbt.js?v=20261212_autosave_v1"></script>
     
     <!-- Signature -->

@@ -3,10 +3,18 @@
 const ALLOWED_CLASSES = ['TOEIC2026'];
 const REQUIRED_PASSWORD = 'STUDYHARD';
 
-// Auto-Save Exam Draft Configuration
-const EXAM_DRAFT_KEY = 'toeic_exam_draft_v1';
+// Auto-Save Exam Draft Configuration (Per-Student Local + Cloud Backup)
+const EXAM_DRAFTS_MAP_KEY = 'toeic_exam_drafts_v2';
+const EXAM_DRAFT_LEGACY_KEY = 'toeic_exam_draft_v1';
 const EXAM_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 giờ
+const CLOUD_DRAFT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyV8efK2p2EuHl24OVW3njDJfAl12OOsArvvxgXVX0du1aM1_EbmtkUrkac9d9uZLmL/exec';
+const CLOUD_TEACHER_KEY = 'PTMN_VSTEP_2026';
+const CLOUD_DRAFT_SKILL_TYPE = 'TOEIC - BẢN NHÁP TỰ LƯU';
 let pendingResumeDraft = null;
+let lastCloudDraftSig = '';
+let lastCloudDraftSentAt = 0;
+let lastCloudDraftAnsCount = 0;
+let teacherCloudDraftsCache = [];
 
 // Available Tests Configuration
 const TEST_CONFIGS = {
@@ -216,10 +224,11 @@ function init() {
     if (btnSubmitDraft) btnSubmitDraft.addEventListener('click', submitSavedDraftNow);
     if (btnDiscardDraft) btnDiscardDraft.addEventListener('click', discardSavedDraft);
 
-    // Protect active test against accidental F5 / tab close & flush final auto-save
+    // Protect active test against accidental F5 / tab close & flush final auto-save (local + cloud beacon)
     window.addEventListener('beforeunload', (e) => {
         if (state.isTestRunning && !state.isReviewMode) {
             saveExamDraft();
+            syncDraftToCloud(true, true);
             e.preventDefault();
             e.returnValue = '';
         }
@@ -227,6 +236,7 @@ function init() {
     window.addEventListener('pagehide', () => {
         if (state.isTestRunning && !state.isReviewMode) {
             saveExamDraft();
+            syncDraftToCloud(true, true);
         }
     });
 
@@ -235,6 +245,7 @@ function init() {
         if (!state.isTestRunning || state.isReviewMode) return;
         if (document.hidden) {
             saveExamDraft();
+            syncDraftToCloud(true, true);
         }
         if (state.isTeacher) return;
 
@@ -336,14 +347,20 @@ function handleLogin(e) {
     loginScreen.classList.remove('active');
     testScreen.classList.add('active');
 
+    // Show Teacher Cloud Draft Rescue button ONLY for Miss Nguyet (PTMN / GV)
+    const btnTeacherDrafts = document.getElementById('btn-teacher-cloud-drafts');
+    if (btnTeacherDrafts) {
+        btnTeacherDrafts.style.display = state.isTeacher ? 'inline-flex' : 'none';
+    }
+
     // Ghi nhận giờ đăng nhập (bỏ qua tài khoản giáo viên)
     if (!state.isTeacher) {
         sendToGoogleForm(getReportingIdentity(), 'Bắt đầu truy cập');
     }
 
-    // Kiểm tra bản nháp bài thi tự động lưu trước đó (nếu bị văng / F5 / mất mạng)
-    const draft = loadExamDraft();
-    if (draft && isDraftMatchingCurrentUser(draft)) {
+    // Kiểm tra bản nháp bài thi tự động lưu theo đúng Họ tên + Mã lớp (hoặc link khôi phục từ giáo viên)
+    const draft = loadExamDraftForCurrentUser();
+    if (draft) {
         openResumeDraftModal(draft);
     }
 }
@@ -1188,29 +1205,233 @@ document.getElementById('btn-restart').addEventListener('click', () => {
 document.getElementById('btn-go-home').addEventListener('click', goHome);
 
 // ==========================================================================
-// AUTO-SAVE & RESUME EXAM DRAFT (CHỐNG MẤT BÀI KHI VĂNG / F5 / MẤT MẠNG)
+// AUTO-SAVE & RESUME EXAM DRAFT (TÁCH RIÊNG THEO TÊN + SAO LƯU LÊN MÂY)
 // ==========================================================================
 function normalizeIdentityText(s) {
     return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+function getStudentDraftKey(name, cls, isTeacher) {
+    if (isTeacher) return 'teacher__gv';
+    return `${normalizeIdentityText(name)}__${normalizeIdentityText(cls)}`;
+}
+
+function simpleDraftHash(str) {
+    let h = 5381;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) + h) + s.charCodeAt(i);
+        h = h & 0x7fffffff;
+    }
+    return h.toString(36);
+}
+
+function readDraftsMap() {
+    let map = {};
+    try {
+        const raw = localStorage.getItem(EXAM_DRAFTS_MAP_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') map = parsed;
+        }
+        // Migrate any v1 legacy single draft cleanly
+        const legacyRaw = localStorage.getItem(EXAM_DRAFT_LEGACY_KEY);
+        if (legacyRaw) {
+            const leg = JSON.parse(legacyRaw);
+            if (leg && leg.testId && leg.savedAt && (Date.now() - leg.savedAt) <= EXAM_DRAFT_MAX_AGE_MS) {
+                const k = getStudentDraftKey(leg.studentName, leg.studentClass, leg.isTeacher);
+                if (!map[k] || (leg.savedAt > (map[k].savedAt || 0))) map[k] = leg;
+            }
+            localStorage.removeItem(EXAM_DRAFT_LEGACY_KEY);
+        }
+    } catch (_) {}
+
+    // Prune expired drafts (>24h)
+    const now = Date.now();
+    let changed = false;
+    Object.keys(map).forEach(k => {
+        const d = map[k];
+        if (!d || !d.testId || !TEST_CONFIGS[d.testId] || !d.savedAt || (now - d.savedAt) > EXAM_DRAFT_MAX_AGE_MS) {
+            delete map[k];
+            changed = true;
+        }
+    });
+    if (changed) {
+        try { localStorage.setItem(EXAM_DRAFTS_MAP_KEY, JSON.stringify(map)); } catch (_) {}
+    }
+    return map;
+}
+
+function writeDraftsMap(map) {
+    try {
+        localStorage.setItem(EXAM_DRAFTS_MAP_KEY, JSON.stringify(map));
+    } catch (e) {
+        console.warn('Save drafts map failed:', e);
+    }
+}
+
+function encodeDraftCompact(draft) {
+    // Compact answer string: "1:D,2:A,..." so cloud workText stays clean & readable
+    const ansEntries = Object.keys(draft.answers || {})
+        .map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b)
+        .map(k => `${k}:${draft.answers[k]}`);
+    return {
+        v: 2,
+        n: draft.studentName,
+        c: draft.studentClass,
+        t: draft.testId,
+        m: draft.testMode,
+        tl: Math.max(0, Math.round(draft.timeLeft || 0)),
+        ts: draft.savedAt || Date.now(),
+        tb: draft.tabSwitchCount || 0,
+        a: ansEntries.join(','),
+        cbt: draft.cbt ? {
+            p: draft.cbt.phase,
+            i: draft.cbt.screenIdx,
+            f: Object.keys(draft.cbt.flags || {}).join(','),
+            at: Math.round(draft.cbt.audioTime || 0)
+        } : null
+    };
+}
+
+function decodeDraftCompact(obj) {
+    if (!obj || !obj.t || !TEST_CONFIGS[obj.t]) return null;
+    const answers = {};
+    if (obj.a) {
+        String(obj.a).split(',').forEach(pair => {
+            const [k, v] = pair.split(':');
+            if (k && v) answers[Number(k)] = v;
+        });
+    }
+    const flags = {};
+    if (obj.cbt && obj.cbt.f) {
+        String(obj.cbt.f).split(',').forEach(k => {
+            if (k) flags[Number(k)] = true;
+        });
+    }
+    return {
+        version: 2,
+        studentName: obj.n || '',
+        studentClass: obj.c || '',
+        isTeacher: false,
+        testId: obj.t,
+        testMode: obj.m || 'full',
+        answers,
+        timeLeft: Number(obj.tl) || 600,
+        tabSwitchCount: Number(obj.tb) || 0,
+        savedAt: Number(obj.ts) || Date.now(),
+        cbt: obj.cbt ? {
+            phase: obj.cbt.p || 'reading',
+            screenIdx: Number(obj.cbt.i) || 0,
+            flags,
+            audioTime: Number(obj.cbt.at) || 0
+        } : null
+    };
+}
+
+function buildCurrentDraftObject() {
+    return {
+        version: 2,
+        studentName: state.studentName,
+        studentClass: state.studentClass,
+        isTeacher: !!state.isTeacher,
+        testId: state.selectedTestId,
+        testMode: state.testMode,
+        answers: { ...state.answers },
+        timeLeft: state.timeLeft,
+        tabSwitchCount: state.tabSwitchCount || 0,
+        savedAt: Date.now(),
+        cbt: (window.CBT && window.CBT.getSnapshot) ? window.CBT.getSnapshot() : null
+    };
+}
+
+function syncDraftToCloud(force, useBeacon) {
+    if (!state.isTestRunning || state.isReviewMode || state.isTeacher || !state.testMode) return;
+    if (!state.studentName) return;
+
+    const draft = buildCurrentDraftObject();
+    const ansCount = Object.keys(draft.answers).length;
+    if (ansCount === 0 && !force) return;
+
+    const compact = encodeDraftCompact(draft);
+    const sig = `${compact.t}|${compact.m}|${compact.a}|${compact.cbt ? compact.cbt.p + ':' + compact.cbt.i : ''}`;
+    const now = Date.now();
+    const deltaAns = Math.abs(ansCount - lastCloudDraftAnsCount);
+    const elapsedMs = now - lastCloudDraftSentAt;
+
+    // Throttle cloud sync to avoid spamming sheet: send every 10 new answers, every 60s if changed, or when forced (unload/hide)
+    if (!force) {
+        if (sig === lastCloudDraftSig) return;
+        if (deltaAns < 10 && elapsedMs < 60000) return;
+    } else if (sig === lastCloudDraftSig && elapsedMs < 10000) {
+        return;
+    }
+
+    lastCloudDraftSig = sig;
+    lastCloudDraftSentAt = now;
+    lastCloudDraftAnsCount = ansCount;
+
+    const cfg = getCurrentTestConfig();
+    const modeLabel = draft.testMode === 'listening' ? 'Chỉ Nghe' : (draft.testMode === 'reading' ? 'Chỉ Đọc' : 'Full Test');
+    const totalQ = draft.testMode === 'full' ? 200 : 100;
+    const phaseLabel = draft.cbt && draft.cbt.phase === 'reading' ? 'Reading' : (draft.cbt && draft.cbt.phase === 'listening' ? 'Listening' : 'Đang thi');
+    const dateKey = new Date().toISOString().slice(0, 10);
+    const studentKey = getStudentDraftKey(draft.studentName, draft.studentClass, false);
+    const subId = `toeic_draft_${simpleDraftHash(studentKey + '|' + draft.testId + '|' + draft.testMode + '|' + dateKey)}`;
+
+    const readableLines = [
+        `[BẢN NHÁP TỰ ĐỘNG LƯU] ${cfg.shortName} (${modeLabel}) • Giai đoạn: ${phaseLabel}`,
+        `• Tiến độ: ${ansCount}/${totalQ} câu đã chọn • Thời gian còn: ${formatTimeRemaining(draft.timeLeft)}`,
+        `• Thời điểm lưu: ${new Date(draft.savedAt).toLocaleString('vi-VN')}`,
+        `[TOEIC_DRAFT_V2]${JSON.stringify(compact)}[/TOEIC_DRAFT_V2]`
+    ].join('\n');
+
+    const payload = {
+        action: 'submission',
+        submissionId: subId,
+        studentName: draft.studentName,
+        classCode: draft.studentClass || 'Chưa rõ',
+        siteId: 'toeicplacementtest',
+        siteName: 'PHÒNG THI THỬ TOEIC',
+        skillType: CLOUD_DRAFT_SKILL_TYPE,
+        topic: `${cfg.shortName} (${modeLabel})`,
+        result: `Đang làm: ${ansCount}/${totalQ} câu • Còn ${formatTimeRemaining(draft.timeLeft)} (${phaseLabel})`,
+        workText: readableLines,
+        audioBase64: '',
+        audioMime: '',
+        audioLabel: ''
+    };
+
+    const body = JSON.stringify(payload);
+    try {
+        if (useBeacon && navigator.sendBeacon && body.length < 60000) {
+            const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
+            navigator.sendBeacon(CLOUD_DRAFT_ENDPOINT, blob);
+        } else {
+            fetch(CLOUD_DRAFT_ENDPOINT, {
+                method: 'POST',
+                mode: 'no-cors',
+                keepalive: body.length < 60000,
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body
+            }).catch(() => {});
+        }
+        const pill = document.getElementById('cbt-autosave-pill');
+        if (pill) {
+            const hhmm = new Date(draft.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            pill.textContent = `☁️ Đã sao lưu mây ${hhmm}`;
+        }
+    } catch (_) {}
+}
+
 window.saveExamDraft = function saveExamDraft() {
     if (!state.isTestRunning || state.isReviewMode || !state.testMode) return;
     try {
-        const draft = {
-            version: 1,
-            studentName: state.studentName,
-            studentClass: state.studentClass,
-            isTeacher: !!state.isTeacher,
-            testId: state.selectedTestId,
-            testMode: state.testMode,
-            answers: { ...state.answers },
-            timeLeft: state.timeLeft,
-            tabSwitchCount: state.tabSwitchCount || 0,
-            savedAt: Date.now(),
-            cbt: (window.CBT && window.CBT.getSnapshot) ? window.CBT.getSnapshot() : null
-        };
-        localStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify(draft));
+        const draft = buildCurrentDraftObject();
+        const key = getStudentDraftKey(draft.studentName, draft.studentClass, draft.isTeacher);
+        const map = readDraftsMap();
+        map[key] = draft;
+        writeDraftsMap(map);
 
         const pill = document.getElementById('cbt-autosave-pill');
         if (pill) {
@@ -1220,44 +1441,70 @@ window.saveExamDraft = function saveExamDraft() {
             clearTimeout(pill._flashTimer);
             pill._flashTimer = setTimeout(() => pill.classList.remove('just-saved'), 900);
         }
+
+        // Trigger smart throttled cloud backup in background
+        syncDraftToCloud(false, false);
     } catch (e) {
         console.warn('Auto-save draft failed:', e);
     }
 };
 
-function loadExamDraft() {
+function loadDraftFromUrlParam() {
     try {
-        const raw = localStorage.getItem(EXAM_DRAFT_KEY);
-        if (!raw) return null;
-        const draft = JSON.parse(raw);
-        if (!draft || !draft.testId || !draft.testMode || !TEST_CONFIGS[draft.testId]) return null;
-        if (!draft.savedAt || (Date.now() - draft.savedAt) > EXAM_DRAFT_MAX_AGE_MS) {
-            localStorage.removeItem(EXAM_DRAFT_KEY);
-            return null;
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('resume');
+        if (!token) return null;
+        const jsonStr = decodeURIComponent(escape(atob(token)));
+        const parsed = JSON.parse(jsonStr);
+        const decoded = decodeDraftCompact(parsed);
+        if (decoded) {
+            // Save into local map & strip ?resume from URL so reload doesn't re-apply stale link
+            const map = readDraftsMap();
+            map[getStudentDraftKey(decoded.studentName, decoded.studentClass, false)] = decoded;
+            writeDraftsMap(map);
+            try {
+                const cleanUrl = window.location.pathname;
+                window.history.replaceState({}, '', cleanUrl);
+            } catch (_) {}
         }
-        return draft;
+        return decoded;
     } catch (_) {
         return null;
     }
 }
 
+function loadExamDraftForCurrentUser() {
+    const map = readDraftsMap();
+    const key = getStudentDraftKey(state.studentName, state.studentClass, state.isTeacher);
+    return map[key] || null;
+}
+
+function getLatestLocalDraft() {
+    const map = readDraftsMap();
+    const list = Object.values(map);
+    if (!list.length) return null;
+    list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    return list[0];
+}
+
 function clearExamDraft() {
     pendingResumeDraft = null;
+    lastCloudDraftSig = '';
+    lastCloudDraftAnsCount = 0;
     try {
-        localStorage.removeItem(EXAM_DRAFT_KEY);
+        const map = readDraftsMap();
+        const key = getStudentDraftKey(state.studentName, state.studentClass, state.isTeacher);
+        if (map[key]) {
+            delete map[key];
+            writeDraftsMap(map);
+        }
     } catch (_) {}
 }
 
-function isDraftMatchingCurrentUser(draft) {
-    if (!draft) return false;
-    if (state.isTeacher && draft.isTeacher) return true;
-    const sameName = normalizeIdentityText(draft.studentName) === normalizeIdentityText(state.studentName);
-    const sameClass = normalizeIdentityText(draft.studentClass) === normalizeIdentityText(state.studentClass);
-    return sameName && sameClass;
-}
-
 function checkLoginDraftNotice() {
-    const draft = loadExamDraft();
+    // First import any teacher-sent cross-device recovery link (?resume=...)
+    const urlDraft = loadDraftFromUrlParam();
+    const draft = urlDraft || getLatestLocalDraft();
     const banner = document.getElementById('login-draft-banner');
     if (!draft) {
         if (banner) banner.style.display = 'none';
@@ -1267,8 +1514,8 @@ function checkLoginDraftNotice() {
     const ansCount = Object.keys(draft.answers || {}).length;
     const totalQ = draft.testMode === 'full' ? 200 : 100;
     const savedTime = new Date(draft.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const allDraftsCount = Object.keys(readDraftsMap()).length;
 
-    // Pre-fill student name & class on login form for instant resume after crash/reload
     if (!draft.isTeacher) {
         const nameEl = document.getElementById('fullName');
         const clsEl = document.getElementById('classCode');
@@ -1277,10 +1524,138 @@ function checkLoginDraftNotice() {
     }
 
     if (banner) {
-        banner.innerHTML = `🔄 <strong>Phát hiện bài thi ${escapeHtml(cfg.shortName)} đang làm dở</strong> của <strong>${escapeHtml(draft.studentName)}</strong> (đã tự lưu <strong>${ansCount}/${totalQ} câu</strong> lúc ${savedTime}). Đăng nhập lại để tiếp tục ngay!`;
+        const extraNote = allDraftsCount > 1 ? ` <em>(máy này đang giữ riêng ${allDraftsCount} bản nháp của ${allDraftsCount} học viên)</em>` : '';
+        banner.innerHTML = `🔄 <strong>Phát hiện bài thi ${escapeHtml(cfg.shortName)} đang làm dở</strong> của <strong>${escapeHtml(draft.studentName)}</strong> (đã tự lưu <strong>${ansCount}/${totalQ} câu</strong> lúc ${savedTime}). Đăng nhập đúng tên &amp; lớp để tiếp tục ngay!${extraNote}`;
         banner.style.display = 'block';
     }
 }
+
+// ==========================================================================
+// TEACHER CLOUD DRAFT RESCUE MODAL (CHỈ GIÁO VIÊN PTMN / GV MỚI DÙNG ĐƯỢC)
+// ==========================================================================
+window.openTeacherCloudDraftsModal = function() {
+    if (!state.isTeacher) return;
+    const modal = document.getElementById('teacher-drafts-modal');
+    const body = document.getElementById('teacher-drafts-list');
+    if (!modal || !body) return;
+
+    modal.classList.add('active');
+    body.innerHTML = '<div class="tdraft-loading">⏳ Đang tải danh sách bài thi đang làm dở từ đám mây (Google Sheet)...</div>';
+
+    const url = `${CLOUD_DRAFT_ENDPOINT}?action=site_manage&siteId=toeicplacementtest&siteName=${encodeURIComponent('PHÒNG THI THỬ TOEIC')}&days=7&classCode=ALL&key=${encodeURIComponent(CLOUD_TEACHER_KEY)}&_t=${Date.now()}`;
+
+    fetch(url, { method: 'GET', redirect: 'follow' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(payload => {
+            if (!payload || !payload.ok) throw new Error('Không đọc được dữ liệu từ Google Sheet');
+            const subs = Array.isArray(payload.submissions) ? payload.submissions : [];
+            const parsedDrafts = [];
+            subs.forEach(sb => {
+                const wt = String(sb.workText || '');
+                const m = wt.match(/\[TOEIC_DRAFT_V2\]([\s\S]*?)\[\/TOEIC_DRAFT_V2\]/);
+                if (!m) return;
+                try {
+                    const rawObj = JSON.parse(m[1]);
+                    const decoded = decodeDraftCompact(rawObj);
+                    if (decoded) {
+                        decoded._cloudTime = sb.time || sb.createdAt || '';
+                        parsedDrafts.push(decoded);
+                    }
+                } catch (_) {}
+            });
+
+            // Deduplicate by student + testId + testMode, keeping newest savedAt
+            const latestByKey = {};
+            parsedDrafts.forEach(d => {
+                const k = `${getStudentDraftKey(d.studentName, d.studentClass, false)}|${d.testId}|${d.testMode}`;
+                if (!latestByKey[k] || d.savedAt > latestByKey[k].savedAt) {
+                    latestByKey[k] = d;
+                }
+            });
+
+            teacherCloudDraftsCache = Object.values(latestByKey).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+
+            if (!teacherCloudDraftsCache.length) {
+                body.innerHTML = '<div class="tdraft-empty">✨ Hiện chưa có bản nháp bài thi nào trên đám mây trong 7 ngày qua.</div>';
+                return;
+            }
+
+            body.innerHTML = teacherCloudDraftsCache.map((d, idx) => {
+                const cfg = TEST_CONFIGS[d.testId] || TEST_CONFIGS.test01;
+                const ansCount = Object.keys(d.answers || {}).length;
+                const totalQ = d.testMode === 'full' ? 200 : 100;
+                const modeLbl = d.testMode === 'listening' ? 'Listening' : (d.testMode === 'reading' ? 'Reading' : 'Full Test');
+                const savedStr = new Date(d.savedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+                return `
+                    <div class="tdraft-card">
+                        <div class="tdraft-info">
+                            <div class="tdraft-student">👤 <strong>${escapeHtml(d.studentName)}</strong> <span class="tdraft-cls">${escapeHtml(d.studentClass)}</span></div>
+                            <div class="tdraft-meta">📝 <strong>${escapeHtml(cfg.shortName)}</strong> (${modeLbl}) • Đã lưu: <strong style="color:#059669;">${ansCount}/${totalQ} câu</strong> • Còn: <strong>${formatTimeRemaining(d.timeLeft)}</strong> • Lưu lúc ${savedStr}</div>
+                        </div>
+                        <div class="tdraft-actions">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="gradeTeacherCloudDraft(${idx})">📊 Chấm &amp; Chẩn Đoán</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyTeacherCloudDraftLink(${idx})">🔗 Copy Link Khôi Phục</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        })
+        .catch(err => {
+            body.innerHTML = `<div class="tdraft-empty" style="color:#dc2626;">⚠️ Không tải được danh sách bản nháp: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+        });
+};
+
+window.closeTeacherCloudDraftsModal = function() {
+    const modal = document.getElementById('teacher-drafts-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.gradeTeacherCloudDraft = function(idx) {
+    const d = teacherCloudDraftsCache[idx];
+    if (!d) return;
+    closeTeacherCloudDraftsModal();
+
+    // Preview student's exact score & diagnosis report without altering teacher login permanently
+    const origName = state.studentName;
+    const origClass = state.studentClass;
+    selectTest(d.testId);
+    state.studentName = d.studentName;
+    state.studentClass = d.studentClass;
+    state.testMode = d.testMode;
+    state.answers = { ...(d.answers || {}) };
+    state.tabSwitchCount = d.tabSwitchCount || 0;
+    state.isTestRunning = false;
+    state.isReviewMode = false;
+
+    const results = calculateScore();
+    showResults(results);
+
+    // Restore teacher identity for header after modal renders student's name
+    state.studentName = origName;
+    state.studentClass = origClass;
+};
+
+window.copyTeacherCloudDraftLink = function(idx) {
+    const d = teacherCloudDraftsCache[idx];
+    if (!d) return;
+    try {
+        const compact = encodeDraftCompact(d);
+        const token = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+        const baseUrl = window.location.origin + window.location.pathname;
+        const link = `${baseUrl}?resume=${encodeURIComponent(token)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(() => {
+                alert(`✅ Đã copy link khôi phục bài thi cho học viên ${d.studentName}!\n\nCô gửi link này cho bạn ấy — bấm vào là khôi phục nguyên ${Object.keys(d.answers).length} câu đã làm trên bất kỳ máy nào.`);
+            }).catch(() => {
+                prompt(`Copy link khôi phục cho ${d.studentName}:`, link);
+            });
+        } else {
+            prompt(`Copy link khôi phục cho ${d.studentName}:`, link);
+        }
+    } catch (e) {
+        alert('Không thể tạo link khôi phục: ' + e.message);
+    }
+};
 
 function openResumeDraftModal(draft) {
     pendingResumeDraft = draft;
@@ -1354,7 +1729,7 @@ function hydrateStateFromDraft(draft) {
 }
 
 function resumeSavedDraft() {
-    const draft = pendingResumeDraft || loadExamDraft();
+    const draft = pendingResumeDraft || loadExamDraftForCurrentUser();
     const modal = document.getElementById('resume-draft-modal');
     if (modal) modal.classList.remove('active');
     if (!draft) return;
@@ -1380,7 +1755,7 @@ function resumeSavedDraft() {
 }
 
 function submitSavedDraftNow() {
-    const draft = pendingResumeDraft || loadExamDraft();
+    const draft = pendingResumeDraft || loadExamDraftForCurrentUser();
     if (!draft) return;
     const ansCount = Object.keys(draft.answers || {}).length;
     if (!confirm(`Bạn muốn chấm điểm và nộp bài ngay với ${ansCount} câu đã tự động lưu?`)) return;
