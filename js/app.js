@@ -50,6 +50,17 @@ const TEST_CONFIGS = {
         readingPdf: 'data/pdf/reading_test_03.pdf',
         audioSrc: 'media/LISTENING TEST 03.mp3',
         fallbackAudioSrc: null
+    },
+    test04: {
+        id: 'test04',
+        shortName: 'TEST 04',
+        title: 'ETS 2026 - TEST 04 (IIG CBT)',
+        description: 'Giao diện Thi Máy CBT chuẩn IIG cho bộ ETS 2026 (Test 04): tự đồng bộ Audio với từng câu hỏi Listening, chia đôi màn hình Part 6–7, cắm cờ câu phân vân, kèm Transcript song ngữ và Giải thích chi tiết 200 câu.',
+        hasDetailedReview: true,
+        listeningPdf: 'data/pdf/listening_test_04.pdf',
+        readingPdf: 'data/pdf/reading_test_04.pdf',
+        audioSrc: 'media/LISTENING TEST 04.mp3',
+        fallbackAudioSrc: null
     }
 };
 
