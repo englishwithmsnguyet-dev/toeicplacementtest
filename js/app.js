@@ -15,6 +15,10 @@ let lastCloudDraftSig = '';
 let lastCloudDraftSentAt = 0;
 let lastCloudDraftAnsCount = 0;
 let teacherCloudDraftsCache = [];
+let teacherSubmittedCache = [];
+let teacherViewerTab = 'submitted';
+let teacherViewerDays = 30;
+let teacherViewerSearch = '';
 
 // Available Tests Configuration
 const TEST_CONFIGS = {
@@ -79,7 +83,8 @@ const state = {
     tabSwitchCount: 0,
     isTestRunning: false,
     currentReviewQId: null,
-    reviewFilter: 'all'
+    reviewFilter: 'all',
+    inspectingStudent: null
 };
 
 function getCurrentTestConfig() {
@@ -437,6 +442,7 @@ function resetActiveTestSession() {
     state.tabSwitchCount = 0;
     state.currentReviewQId = null;
     state.reviewFilter = 'all';
+    state.inspectingStudent = null;
     updateTabBadge();
     document.title = 'PHÒNG THI THỬ TOEIC - Miss Nguyet';
     clearInterval(state.timerInterval);
@@ -822,6 +828,17 @@ function submitTest() {
             const weakSkillSummary = diag.weakSkills.length
                 ? `• Kỹ năng cần khắc phục: ${diag.weakSkills.slice(0, 3).map(s => `${s.label} (${s.wrongCount} câu)`).join('; ')}`
                 : null;
+            const compactSub = encodeDraftCompact({
+                studentName: state.studentName,
+                studentClass: state.studentClass,
+                testId: state.selectedTestId,
+                testMode: state.testMode,
+                answers: state.answers,
+                timeLeft: state.timeLeft,
+                tabSwitchCount: state.tabSwitchCount || 0,
+                savedAt: Date.now(),
+                cbt: null
+            });
             const detailLines = [
                 `Bài thi: ${cfg.shortName} (${cfg.title}) – Hình thức: ${modeLabel}`,
                 state.testMode !== 'reading' ? `• Listening: ${results.listeningCorrect}/100 câu → ${results.listeningScore}/495 điểm` : null,
@@ -829,7 +846,8 @@ function submitTest() {
                 state.testMode === 'full' ? `• Tổng điểm quy đổi TOEIC: ${results.totalScore}/990 (${diag.cefr.label})` : null,
                 weakPartSummary,
                 weakSkillSummary,
-                `• Số lần rời tab: ${state.tabSwitchCount || 0} lần`
+                `• Số lần rời tab: ${state.tabSwitchCount || 0} lần`,
+                `[TOEIC_SUBMISSION_V2]${JSON.stringify(compactSub)}[/TOEIC_SUBMISSION_V2]`
             ].filter(Boolean).join('\n');
             try {
                 window.VstepAccessTracker.setContent(`${cfg.shortName} (${modeLabel})`);
@@ -1149,9 +1167,11 @@ function renderDiagnosisHtml(diag) {
 
 function showResults(results) {
     const cfg = getCurrentTestConfig();
-    document.getElementById('res-student-name').textContent = state.studentClass
-        ? `${state.studentName} (${state.studentClass})`
-        : state.studentName;
+    const whoName = state.inspectingStudent ? state.inspectingStudent.name : state.studentName;
+    const whoClass = state.inspectingStudent ? state.inspectingStudent.cls : state.studentClass;
+    document.getElementById('res-student-name').textContent = whoClass
+        ? `${whoName} (${whoClass})`
+        : whoName;
     const resTestName = document.getElementById('res-test-name');
     if (resTestName) resTestName.textContent = `${cfg.shortName} (${cfg.title})`;
     const resDate = document.getElementById('res-date');
@@ -1542,8 +1562,111 @@ function checkLoginDraftNotice() {
 }
 
 // ==========================================================================
-// TEACHER CLOUD DRAFT RESCUE MODAL (CHỈ GIÁO VIÊN PTMN / GV MỚI DÙNG ĐƯỢC)
+// TEACHER FULL-EXAM VIEWER & CLOUD DRAFT RESCUE (CHỈ GIÁO VIÊN PTMN / GV)
 // ==========================================================================
+function stripVnTones(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+}
+
+window.setTeacherViewerTab = function(tab) {
+    teacherViewerTab = tab === 'drafts' ? 'drafts' : 'submitted';
+    document.querySelectorAll('.tdraft-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === teacherViewerTab);
+    });
+    renderTeacherCloudList();
+};
+
+window.setTeacherViewerDays = function(days) {
+    teacherViewerDays = Number(days) || 30;
+    openTeacherCloudDraftsModal();
+};
+
+window.onTeacherViewerSearch = function(val) {
+    teacherViewerSearch = String(val || '').trim();
+    renderTeacherCloudList();
+};
+
+function renderTeacherCloudList() {
+    const body = document.getElementById('teacher-drafts-list');
+    const subCnt = document.getElementById('tdraft-cnt-submitted');
+    const drfCnt = document.getElementById('tdraft-cnt-drafts');
+    if (subCnt) subCnt.textContent = teacherSubmittedCache.length;
+    if (drfCnt) drfCnt.textContent = teacherCloudDraftsCache.length;
+    if (!body) return;
+
+    const q = stripVnTones(teacherViewerSearch);
+    const list = teacherViewerTab === 'submitted' ? teacherSubmittedCache : teacherCloudDraftsCache;
+    const filtered = list.filter(item => {
+        if (!q) return true;
+        const hay = stripVnTones(`${item.studentName} ${item.studentClass} ${item.testId || ''} ${item.topic || ''} ${item.result || ''}`);
+        return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+        body.innerHTML = teacherViewerTab === 'submitted'
+            ? `<div class="tdraft-empty">✨ Không tìm thấy bài đã nộp nào trong ${teacherViewerDays} ngày qua.</div>`
+            : `<div class="tdraft-empty">✨ Không có bản nháp đang làm dở nào trong ${teacherViewerDays} ngày qua.</div>`;
+        return;
+    }
+
+    if (teacherViewerTab === 'submitted') {
+        body.innerHTML = filtered.map(item => {
+            const idx = teacherSubmittedCache.indexOf(item);
+            const hasFull = !!item.decoded;
+            const cfg = hasFull ? (TEST_CONFIGS[item.decoded.testId] || TEST_CONFIGS.test01) : null;
+            const ansCount = hasFull ? Object.keys(item.decoded.answers || {}).length : 0;
+            const totalQ = hasFull ? (item.decoded.testMode === 'full' ? 200 : 100) : 200;
+            const timeStr = item.timeStr || (hasFull ? new Date(item.decoded.savedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '');
+            return `
+                <div class="tdraft-card ${hasFull ? 'is-full-sub' : 'is-legacy-sub'}">
+                    <div class="tdraft-info">
+                        <div class="tdraft-student">
+                            👤 <strong>${escapeHtml(item.studentName)}</strong>
+                            <span class="tdraft-cls">${escapeHtml(item.studentClass)}</span>
+                            ${hasFull ? '<span class="tdraft-badge-full">✅ Full 200 câu</span>' : '<span class="tdraft-badge-legacy">📄 Chỉ tóm tắt (bản cũ)</span>'}
+                        </div>
+                        <div class="tdraft-meta">
+                            📝 <strong>${escapeHtml(cfg ? cfg.shortName : (item.topic || 'TOEIC'))}</strong>
+                            • <strong style="color:#059669;">${escapeHtml(item.result || 'Đã nộp bài')}</strong>
+                            ${hasFull ? `• Đã tô: <strong>${ansCount}/${totalQ}</strong>` : ''}
+                            ${timeStr ? `• ${escapeHtml(timeStr)}` : ''}
+                        </div>
+                        ${!hasFull && item.summaryText ? `<pre class="tdraft-legacy-summary">${escapeHtml(item.summaryText)}</pre>` : ''}
+                    </div>
+                    <div class="tdraft-actions">
+                        ${hasFull ? `
+                            <button type="button" class="btn btn-primary btn-sm" onclick="inspectTeacherStudentExam('submitted', ${idx}, true)">🔍 Xem Full Bài Làm</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="inspectTeacherStudentExam('submitted', ${idx}, false)">📊 Phiếu Chẩn Đoán</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } else {
+        body.innerHTML = filtered.map(d => {
+            const idx = teacherCloudDraftsCache.indexOf(d);
+            const cfg = TEST_CONFIGS[d.testId] || TEST_CONFIGS.test01;
+            const ansCount = Object.keys(d.answers || {}).length;
+            const totalQ = d.testMode === 'full' ? 200 : 100;
+            const modeLbl = d.testMode === 'listening' ? 'Listening' : (d.testMode === 'reading' ? 'Reading' : 'Full Test');
+            const savedStr = new Date(d.savedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+            return `
+                <div class="tdraft-card">
+                    <div class="tdraft-info">
+                        <div class="tdraft-student">👤 <strong>${escapeHtml(d.studentName)}</strong> <span class="tdraft-cls">${escapeHtml(d.studentClass)}</span></div>
+                        <div class="tdraft-meta">📝 <strong>${escapeHtml(cfg.shortName)}</strong> (${modeLbl}) • Đã lưu: <strong style="color:#059669;">${ansCount}/${totalQ} câu</strong> • Còn: <strong>${formatTimeRemaining(d.timeLeft)}</strong> • Lưu lúc ${savedStr}</div>
+                    </div>
+                    <div class="tdraft-actions">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="inspectTeacherStudentExam('draft', ${idx}, true)">🔍 Xem Full Bài Làm</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="inspectTeacherStudentExam('draft', ${idx}, false)">📊 Chấm &amp; Chẩn Đoán</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyTeacherCloudDraftLink(${idx})">🔗 Copy Link Khôi Phục</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+}
+
 window.openTeacherCloudDraftsModal = function() {
     if (!state.isTeacher) return;
     const modal = document.getElementById('teacher-drafts-modal');
@@ -1551,31 +1674,61 @@ window.openTeacherCloudDraftsModal = function() {
     if (!modal || !body) return;
 
     modal.classList.add('active');
-    body.innerHTML = '<div class="tdraft-loading">⏳ Đang tải danh sách bài thi đang làm dở từ đám mây (Google Sheet)...</div>';
+    body.innerHTML = `<div class="tdraft-loading">⏳ Đang tải danh sách bài làm học viên (${teacherViewerDays} ngày gần nhất) từ Google Sheet...</div>`;
 
-    const url = `${CLOUD_DRAFT_ENDPOINT}?action=site_manage&siteId=toeicplacementtest&siteName=${encodeURIComponent('PHÒNG THI THỬ TOEIC')}&days=7&classCode=ALL&key=${encodeURIComponent(CLOUD_TEACHER_KEY)}&_t=${Date.now()}`;
+    const url = `${CLOUD_DRAFT_ENDPOINT}?action=site_manage&siteId=toeicplacementtest&siteName=${encodeURIComponent('PHÒNG THI THỬ TOEIC')}&days=${teacherViewerDays}&classCode=ALL&key=${encodeURIComponent(CLOUD_TEACHER_KEY)}&_t=${Date.now()}`;
 
     fetch(url, { method: 'GET', redirect: 'follow' })
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(payload => {
             if (!payload || !payload.ok) throw new Error('Không đọc được dữ liệu từ Google Sheet');
             const subs = Array.isArray(payload.submissions) ? payload.submissions : [];
+
             const parsedDrafts = [];
+            const parsedSubmitted = [];
+
             subs.forEach(sb => {
                 const wt = String(sb.workText || '');
-                const m = wt.match(/\[TOEIC_DRAFT_V2\]([\s\S]*?)\[\/TOEIC_DRAFT_V2\]/);
-                if (!m) return;
-                try {
-                    const rawObj = JSON.parse(m[1]);
-                    const decoded = decodeDraftCompact(rawObj);
-                    if (decoded) {
-                        decoded._cloudTime = sb.time || sb.createdAt || '';
-                        parsedDrafts.push(decoded);
+                const skill = String(sb.skillType || '').toUpperCase();
+                const timeStr = sb.time || sb.createdAt || sb.timestamp || '';
+
+                // 1. Check cloud drafts ([TOEIC_DRAFT_V2])
+                const draftMatch = wt.match(/\[TOEIC_DRAFT_V2\]([\s\S]*?)\[\/TOEIC_DRAFT_V2\]/);
+                if (draftMatch || skill.includes('BẢN NHÁP')) {
+                    if (draftMatch) {
+                        try {
+                            const decoded = decodeDraftCompact(JSON.parse(draftMatch[1]));
+                            if (decoded) {
+                                decoded._cloudTime = timeStr;
+                                parsedDrafts.push(decoded);
+                            }
+                        } catch (_) {}
                     }
-                } catch (_) {}
+                    return;
+                }
+
+                // 2. Official submissions (new full [TOEIC_SUBMISSION_V2] OR legacy summary-only)
+                const subMatch = wt.match(/\[TOEIC_SUBMISSION_V2\]([\s\S]*?)\[\/TOEIC_SUBMISSION_V2\]/);
+                let decoded = null;
+                if (subMatch) {
+                    try {
+                        decoded = decodeDraftCompact(JSON.parse(subMatch[1]));
+                    } catch (_) {}
+                }
+                const cleanSummary = wt.replace(/\[TOEIC_SUBMISSION_V2\][\s\S]*?\[\/TOEIC_SUBMISSION_V2\]/g, '').trim();
+                parsedSubmitted.push({
+                    studentName: sb.studentName || (decoded && decoded.studentName) || 'Học viên',
+                    studentClass: sb.classCode || (decoded && decoded.studentClass) || '',
+                    topic: sb.topic || '',
+                    result: sb.result || '',
+                    timeStr,
+                    summaryText: cleanSummary,
+                    decoded,
+                    sortTs: (decoded && decoded.savedAt) ? decoded.savedAt : (Date.parse(timeStr) || 0)
+                });
             });
 
-            // Deduplicate by student + testId + testMode, keeping newest savedAt
+            // Deduplicate drafts by student + test + mode (keep newest)
             const latestByKey = {};
             parsedDrafts.forEach(d => {
                 const k = `${getStudentDraftKey(d.studentName, d.studentClass, false)}|${d.testId}|${d.testMode}`;
@@ -1585,34 +1738,16 @@ window.openTeacherCloudDraftsModal = function() {
             });
 
             teacherCloudDraftsCache = Object.values(latestByKey).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+            teacherSubmittedCache = parsedSubmitted.sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0));
 
-            if (!teacherCloudDraftsCache.length) {
-                body.innerHTML = '<div class="tdraft-empty">✨ Hiện chưa có bản nháp bài thi nào trên đám mây trong 7 ngày qua.</div>';
-                return;
-            }
-
-            body.innerHTML = teacherCloudDraftsCache.map((d, idx) => {
-                const cfg = TEST_CONFIGS[d.testId] || TEST_CONFIGS.test01;
-                const ansCount = Object.keys(d.answers || {}).length;
-                const totalQ = d.testMode === 'full' ? 200 : 100;
-                const modeLbl = d.testMode === 'listening' ? 'Listening' : (d.testMode === 'reading' ? 'Reading' : 'Full Test');
-                const savedStr = new Date(d.savedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-                return `
-                    <div class="tdraft-card">
-                        <div class="tdraft-info">
-                            <div class="tdraft-student">👤 <strong>${escapeHtml(d.studentName)}</strong> <span class="tdraft-cls">${escapeHtml(d.studentClass)}</span></div>
-                            <div class="tdraft-meta">📝 <strong>${escapeHtml(cfg.shortName)}</strong> (${modeLbl}) • Đã lưu: <strong style="color:#059669;">${ansCount}/${totalQ} câu</strong> • Còn: <strong>${formatTimeRemaining(d.timeLeft)}</strong> • Lưu lúc ${savedStr}</div>
-                        </div>
-                        <div class="tdraft-actions">
-                            <button type="button" class="btn btn-primary btn-sm" onclick="gradeTeacherCloudDraft(${idx})">📊 Chấm &amp; Chẩn Đoán</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyTeacherCloudDraftLink(${idx})">🔗 Copy Link Khôi Phục</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            // Sync active tab pills & render
+            document.querySelectorAll('.tdraft-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === teacherViewerTab);
+            });
+            renderTeacherCloudList();
         })
         .catch(err => {
-            body.innerHTML = `<div class="tdraft-empty" style="color:#dc2626;">⚠️ Không tải được danh sách bản nháp: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+            body.innerHTML = `<div class="tdraft-empty" style="color:#dc2626;">⚠️ Không tải được danh sách bài làm: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
         });
 };
 
@@ -1621,29 +1756,65 @@ window.closeTeacherCloudDraftsModal = function() {
     if (modal) modal.classList.remove('active');
 };
 
-window.gradeTeacherCloudDraft = function(idx) {
-    const d = teacherCloudDraftsCache[idx];
-    if (!d) return;
-    closeTeacherCloudDraftsModal();
+window.inspectTeacherStudentExam = function(source, idx, openFullCbtDirectly) {
+    const record = source === 'submitted'
+        ? (teacherSubmittedCache[idx] && teacherSubmittedCache[idx].decoded)
+        : teacherCloudDraftsCache[idx];
+    if (!record) return;
 
-    // Preview student's exact score & diagnosis report without altering teacher login permanently
-    const origName = state.studentName;
-    const origClass = state.studentClass;
-    selectTest(d.testId);
-    state.studentName = d.studentName;
-    state.studentClass = d.studentClass;
-    state.testMode = d.testMode;
-    state.answers = { ...(d.answers || {}) };
-    state.tabSwitchCount = d.tabSwitchCount || 0;
+    closeTeacherCloudDraftsModal();
+    resetActiveTestSession();
+
+    selectTest(record.testId);
+    setSidebarActive(record.testId);
+    const cfg = getCurrentTestConfig();
+
+    state.inspectingStudent = { name: record.studentName, cls: record.studentClass };
+    state.testMode = record.testMode;
+    state.answers = { ...(record.answers || {}) };
+    state.tabSwitchCount = record.tabSwitchCount || 0;
     state.isTestRunning = false;
-    state.isReviewMode = false;
+    state.isReviewMode = true;
 
     const results = calculateScore();
-    showResults(results);
+    const scoreSummary = record.testMode === 'listening'
+        ? `L: ${results.listeningScore}/495 (${results.listeningCorrect}/100)`
+        : (record.testMode === 'reading'
+            ? `R: ${results.readingScore}/495 (${results.readingCorrect}/100)`
+            : `Tổng: ${results.totalScore}/990 (L:${results.listeningScore} • R:${results.readingScore})`);
 
-    // Restore teacher identity for header after modal renders student's name
-    state.studentName = origName;
-    state.studentClass = origClass;
+    // Show student identity in header badge & review action bar
+    const testBadge = document.getElementById('active-test-badge');
+    const testBadgeName = document.getElementById('active-test-name');
+    if (testBadge && testBadgeName) {
+        testBadgeName.textContent = `👩‍🏫 ${record.studentName} • ${cfg.shortName}`;
+        testBadge.style.display = 'inline-flex';
+    }
+    document.getElementById('header-timer').style.display = 'none';
+    document.getElementById('header-submit').style.display = 'block';
+    btnSubmit.style.display = 'none';
+    const reviewHeaderActions = document.getElementById('review-header-actions');
+    if (reviewHeaderActions) reviewHeaderActions.style.display = 'flex';
+
+    // Collapse left sidebar so teacher has maximum room for full 200-question review
+    const shell = document.querySelector('.app-shell');
+    if (shell) {
+        shell.classList.add('sidebar-collapsed');
+        shell.classList.remove('sidebar-mobile-open');
+    }
+
+    const note = `👩‍🏫 Bài làm của: ${record.studentName} (${record.studentClass}) • ${scoreSummary}`;
+    if (window.CBT && window.CBT.canUse(record.testId)) {
+        window.CBT.openReviewForRecord(record.testId, record.testMode, note);
+    }
+
+    if (!openFullCbtDirectly) {
+        showResults(results);
+    }
+};
+
+window.gradeTeacherCloudDraft = function(idx) {
+    window.inspectTeacherStudentExam('draft', idx, false);
 };
 
 window.copyTeacherCloudDraftLink = function(idx) {

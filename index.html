@@ -7,7 +7,7 @@
     <!-- Change font to Roboto Serif Light -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261213_t4_v1">
+    <link rel="stylesheet" href="css/style.css?v=20261215_review_hv_v1">
     <link rel="stylesheet" href="css/cbt.css?v=20261212_autosave_v1">
     <link rel="stylesheet" href="flower_garden.css">
 </head>
@@ -167,8 +167,8 @@
                         <div class="timer" id="timer">02:00:00</div>
                     </div>
                     <div class="header-right">
-                        <button type="button" id="btn-teacher-cloud-drafts" class="btn-teacher-drafts" style="display: none;" onclick="openTeacherCloudDraftsModal()" title="Xem &amp; khôi phục bài thi đang làm dở của học viên từ đám mây">
-                            ☁️ Bài Nháp HV
+                        <button type="button" id="btn-teacher-cloud-drafts" class="btn-teacher-drafts" style="display: none;" onclick="openTeacherCloudDraftsModal()" title="Xem full bài làm 200 câu &amp; bản nháp của học viên">
+                            👩‍🏫 Xem Bài Làm HV
                         </button>
                         <button type="button" id="theme-toggle-btn" class="btn-theme-toggle" title="Bật Đèn / Tắt Đèn">
                             <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
@@ -517,15 +517,33 @@
         </div>
     </div>
 
-    <!-- Teacher Cloud Draft Rescue Modal (Chỉ hiển thị cho Giáo viên PTMN/GV) -->
+    <!-- Teacher Full Student Exam Viewer & Cloud Draft Rescue Modal (Chỉ hiển thị cho Giáo viên PTMN/GV) -->
     <div id="teacher-drafts-modal" class="modal">
         <div class="modal-content teacher-drafts-box glass-panel">
             <div class="tdraft-header">
                 <div>
-                    <h3>☁️ KHÔI PHỤC BÀI NHÁP HỌC VIÊN (CLOUD)</h3>
-                    <p>Tự động sao lưu từ máy học viên lên đám mây — chấm điểm hoặc gửi link khôi phục sang máy khác chỉ với 1 cú bấm.</p>
+                    <h3>👩‍🏫 XEM FULL BÀI LÀM HỌC VIÊN (200 CÂU)</h3>
+                    <p>Xem chi tiết từng câu đúng/sai, bảng điểm chẩn đoán hoặc khôi phục bài đang làm dở của từng học viên.</p>
                 </div>
                 <button type="button" class="rev-ctrl-btn rev-ctrl-close" onclick="closeTeacherCloudDraftsModal()">✕</button>
+            </div>
+            <div class="tdraft-toolbar">
+                <div class="tdraft-tabs">
+                    <button type="button" class="tdraft-tab-btn active" data-tab="submitted" onclick="setTeacherViewerTab('submitted')">
+                        ✅ Đã Nộp Bài (<span id="tdraft-cnt-submitted">0</span>)
+                    </button>
+                    <button type="button" class="tdraft-tab-btn" data-tab="drafts" onclick="setTeacherViewerTab('drafts')">
+                        ☁️ Đang Làm Dở (<span id="tdraft-cnt-drafts">0</span>)
+                    </button>
+                </div>
+                <div class="tdraft-filters">
+                    <input type="text" id="tdraft-search-input" class="tdraft-search" placeholder="🔍 Tìm tên học viên / TEST..." oninput="onTeacherViewerSearch(this.value)">
+                    <select class="tdraft-days-select" onchange="setTeacherViewerDays(this.value)" title="Khoảng thời gian">
+                        <option value="7">7 ngày</option>
+                        <option value="30" selected>30 ngày</option>
+                        <option value="90">90 ngày</option>
+                    </select>
+                </div>
             </div>
             <div id="teacher-drafts-list" class="tdraft-list"></div>
             <div class="tdraft-footer">
@@ -561,8 +579,8 @@
     <script src="data/test03_cbt.js?v=20261210_t3_v1"></script>
     <script src="data/test04.js?v=20261213_t4_v1"></script>
     <script src="data/test04_cbt.js?v=20261213_t4_v1"></script>
-    <script src="js/app.js?v=20261213_t4_v1"></script>
-    <script src="js/cbt.js?v=20261212_autosave_v1"></script>
+    <script src="js/app.js?v=20261215_review_hv_v1"></script>
+    <script src="js/cbt.js?v=20261215_review_hv_v1"></script>
     
     <!-- Signature -->
     <a href="https://www.facebook.com/MsNguyetTOEIC" target="_blank" class="brand-signature">
@@ -571,6 +589,6 @@
     <!-- Flower Garden for TOEIC -->
     <script src="flower_definitions.js"></script>
     <script src="flower_garden.js"></script>
-    <script src="vstep_access_tracker.js?v=20261214_exp1" data-site-id="toeicplacementtest" data-site-name="PHÒNG THI THỬ TOEIC"></script>
+    <script src="vstep_access_tracker.js?v=20261209_live14" data-site-id="toeicplacementtest" data-site-name="PHÒNG THI THỬ TOEIC"></script>
 </body>
 </html>

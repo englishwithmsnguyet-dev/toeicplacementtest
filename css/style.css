@@ -4659,3 +4659,99 @@ body.dark-theme .tdraft-card, body.dark-theme .tdraft-loading, body.dark-theme .
 }
 body.dark-theme .tdraft-student { color: #f8fafc; }
 body.dark-theme .tdraft-footer { border-top-color: rgba(255, 255, 255, 0.1); }
+
+/* Teacher Submissions Viewer Toolbar, Tabs & Badges */
+.tdraft-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.tdraft-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.tdraft-tab-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+.tdraft-tab-btn.active {
+    background: linear-gradient(135deg, #4361ee, #7209b7);
+    border-color: transparent;
+    color: #ffffff;
+}
+.tdraft-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.tdraft-search {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    min-width: 195px;
+    outline: none;
+}
+.tdraft-search:focus { border-color: #4361ee; }
+.tdraft-days-select {
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.tdraft-badge-full {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #6ee7b7;
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+}
+.tdraft-badge-legacy {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+}
+.tdraft-legacy-summary {
+    margin: 8px 0 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-family: inherit;
+    font-size: 12.2px;
+    line-height: 1.55;
+    color: #334155;
+    white-space: pre-wrap;
+}
+body.dark-theme .tdraft-tab-btn { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+body.dark-theme .tdraft-search,
+body.dark-theme .tdraft-days-select { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+body.dark-theme .tdraft-legacy-summary { background: rgba(15, 23, 42, 0.7); border-color: rgba(148, 163, 184, 0.25); color: #cbd5e1; }

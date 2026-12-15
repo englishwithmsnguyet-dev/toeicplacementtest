@@ -50,7 +50,8 @@
         audioSyncHandler: null,
         audioEndedHandler: null,
         replayStopAt: null,
-        volume: 0.9
+        volume: 0.9,
+        reviewHeaderNote: ''
     };
 
     function getCbtData() {
@@ -410,7 +411,7 @@
                         <span class="cbt-part-pill" id="cbt-part-pill">PART 1</span>
                         <span class="cbt-progress-pill" id="cbt-progress-pill">Đã làm: 0/200</span>
                         <span class="cbt-section-status ${isListening ? 'is-listening' : ''}" id="cbt-section-status">
-                            ${isReview ? '📖 Chế độ Xem Lại &amp; Giải Chi Tiết' : isListening ? '🎧 Đang thi Listening (tự chuyển câu)' : '📖 Đang thi Reading (tự do chuyển câu)'}
+                            ${isReview ? (cbtState.reviewHeaderNote ? escapeHtml(cbtState.reviewHeaderNote) : '📖 Chế độ Xem Lại &amp; Giải Chi Tiết') : isListening ? '🎧 Đang thi Listening (tự chuyển câu)' : '📖 Đang thi Reading (tự do chuyển câu)'}
                         </span>
                         ${!isReview ? '<span class="cbt-autosave-pill" id="cbt-autosave-pill" title="Hệ thống tự động lưu bài vào máy sau mỗi đáp án">💾 Tự động lưu</span>' : ''}
                     </div>
@@ -1253,6 +1254,33 @@
             renderCbtShell();
             renderCurrentScreen();
         },
+        openReviewForRecord(testId, mode, reviewHeaderNote) {
+            const cbtData = window.CBT_DATA && window.CBT_DATA[testId];
+            if (!cbtData) return false;
+
+            detachAudioListeners();
+            cbtState.active = true;
+            cbtState.testId = testId;
+            cbtState.mode = mode;
+            cbtState.flags = {};
+            cbtState.navOpen = window.innerWidth > 960;
+            cbtState.navFilter = 'all';
+            cbtState.replayStopAt = null;
+            cbtState.reviewHeaderNote = reviewHeaderNote || '';
+            cbtState.screens = buildScreens(cbtData, mode);
+
+            document.getElementById('home-section').classList.remove('active');
+            const lobbySec = document.getElementById('test-lobby-section');
+            if (lobbySec) lobbySec.classList.remove('active');
+            document.getElementById('pdf-section').classList.remove('active');
+            document.querySelector('.split-right').style.display = 'none';
+
+            const cbtSec = document.getElementById('cbt-section');
+            if (cbtSec) cbtSec.classList.add('active');
+
+            this.enterReviewMode();
+            return true;
+        },
         stop() {
             detachAudioListeners();
             cbtState.active = false;
@@ -1261,6 +1289,7 @@
             cbtState.flags = {};
             cbtState.navOpen = false;
             cbtState.replayStopAt = null;
+            cbtState.reviewHeaderNote = '';
             const cbtSec = document.getElementById('cbt-section');
             if (cbtSec) {
                 cbtSec.classList.remove('active');
